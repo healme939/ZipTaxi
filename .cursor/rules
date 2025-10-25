@@ -2,7 +2,7 @@
   "rules": [
     "Этот репозиторий состоит из двух независимых частей:",
     "- frontend → Next.js, Zustand, TailwindCSS (используй правила из frontend/.cursor/rules)",
-    "- backend → NestJS, Prisma, PostgreSQL (используй правила из backend/.cursor/rules)",
+    "- backend → NestJS, файловая БД (JSON), Prisma (заглушка) (используй правила из backend/.cursor/rules)",
 
     "Каждая часть имеет собственный контекст и документацию:",
     "- frontend/docs/ai/* — файлы контекста, правил и архитектурных решений фронтенда",

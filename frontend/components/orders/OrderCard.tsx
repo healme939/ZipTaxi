@@ -19,25 +19,45 @@ export default function OrderCard({
   loading = false 
 }: OrderCardProps) {
 
-  const getFareClassColor = (fareClass: string) => {
-    switch (fareClass) {
-      case "economy": return "bg-green-500/20 text-green-300 border-green-500/30";
-      case "comfort": return "bg-blue-500/20 text-blue-300 border-blue-500/30";
-      case "business": return "bg-purple-500/20 text-purple-300 border-purple-500/30";
+  const getOrderTypeColor = (orderType: string) => {
+    switch (orderType) {
+      case "PASSENGER": return "bg-green-500/20 text-green-300 border-green-500/30";
+      case "CARGO": return "bg-blue-500/20 text-blue-300 border-blue-500/30";
+      case "DELIVERY": return "bg-purple-500/20 text-purple-300 border-purple-500/30";
+      case "SCHEDULED": return "bg-orange-500/20 text-orange-300 border-orange-500/30";
       default: return "bg-gray-500/20 text-gray-300 border-gray-500/30";
     }
   };
 
-  const getPaymentIcon = (payment: string) => {
-    return payment === "cash" ? "💵" : "💳";
+  const getOrderTypeText = (orderType: string) => {
+    switch (orderType) {
+      case "PASSENGER": return "Пассажир";
+      case "CARGO": return "Груз";
+      case "DELIVERY": return "Доставка";
+      case "SCHEDULED": return "Предзаказ";
+      default: return orderType;
+    }
   };
 
-  const getFareClassText = (fareClass: string) => {
-    switch (fareClass) {
-      case "economy": return "Эконом";
-      case "comfort": return "Комфорт";
-      case "business": return "Бизнес";
-      default: return fareClass;
+  const getStatusColor = (status: string) => {
+    switch (status) {
+      case "PENDING": return "bg-yellow-500/20 text-yellow-300 border-yellow-500/30";
+      case "ACCEPTED": return "bg-blue-500/20 text-blue-300 border-blue-500/30";
+      case "STARTED": return "bg-green-500/20 text-green-300 border-green-500/30";
+      case "COMPLETED": return "bg-gray-500/20 text-gray-300 border-gray-500/30";
+      case "CANCELLED": return "bg-red-500/20 text-red-300 border-red-500/30";
+      default: return "bg-gray-500/20 text-gray-300 border-gray-500/30";
+    }
+  };
+
+  const getStatusText = (status: string) => {
+    switch (status) {
+      case "PENDING": return "Ожидает";
+      case "ACCEPTED": return "Принят";
+      case "STARTED": return "В пути";
+      case "COMPLETED": return "Завершен";
+      case "CANCELLED": return "Отменен";
+      default: return status;
     }
   };
 
@@ -52,7 +72,7 @@ export default function OrderCard({
               <div className="flex-shrink-0 w-2 h-2 rounded-full bg-green-400 mt-2"></div>
               <div className="flex-1 min-w-0">
                 <div className="text-sm text-muted">Откуда</div>
-                <div className="text-base font-medium truncate">{order.pickup.address}</div>
+                <div className="text-base font-medium truncate">{order.fromAddress}</div>
               </div>
             </div>
             
@@ -60,15 +80,15 @@ export default function OrderCard({
               <div className="flex-shrink-0 w-2 h-2 rounded-full bg-red-400 mt-2"></div>
               <div className="flex-1 min-w-0">
                 <div className="text-sm text-muted">Куда</div>
-                <div className="text-base font-medium truncate">{order.dropoff.address}</div>
+                <div className="text-base font-medium truncate">{order.toAddress}</div>
               </div>
             </div>
           </div>
 
           {/* Комментарий */}
-          {order.note && (
+          {order.comment && (
             <div className="mb-3 p-2 bg-yellow-500/10 border border-yellow-500/20 rounded-lg">
-              <div className="text-sm text-yellow-300">{order.note}</div>
+              <div className="text-sm text-yellow-300">{order.comment}</div>
             </div>
           )}
 
@@ -81,15 +101,14 @@ export default function OrderCard({
               </span>
             )}
             
-            {/* Тариф */}
-            <span className={`inline-flex items-center px-2 py-1 rounded-lg text-xs border ${getFareClassColor(order.fareClass)}`}>
-              {getFareClassText(order.fareClass)}
+            {/* Тип заказа */}
+            <span className={`inline-flex items-center px-2 py-1 rounded-lg text-xs border ${getOrderTypeColor(order.orderType)}`}>
+              {getOrderTypeText(order.orderType)}
             </span>
             
-            {/* Оплата */}
-            <span className="inline-flex items-center gap-1 px-2 py-1 bg-gray-500/20 text-gray-300 rounded-lg text-xs border border-gray-500/30">
-              {getPaymentIcon(order.payment)}
-              {order.payment === "cash" ? "Наличные" : "Карта"}
+            {/* Статус */}
+            <span className={`inline-flex items-center px-2 py-1 rounded-lg text-xs border ${getStatusColor(order.status)}`}>
+              {getStatusText(order.status)}
             </span>
           </div>
 
@@ -102,19 +121,25 @@ export default function OrderCard({
 
           {/* Кнопка принять и сумма */}
           <div className="flex items-center gap-3">
-            <button
-              onClick={() => onAccept(order.id)}
-              disabled={loading}
-              className="flex-1 bg-gradient-to-r from-green-500 to-emerald-500 text-white py-3 px-4 rounded-lg font-medium hover:from-green-600 hover:to-emerald-600 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              {loading ? "Принимаем..." : "Принять"}
-            </button>
+            {order.status === "PENDING" ? (
+              <button
+                onClick={() => onAccept(order.id)}
+                disabled={loading}
+                className="flex-1 bg-gradient-to-r from-green-500 to-emerald-500 text-white py-3 px-4 rounded-lg font-medium hover:from-green-600 hover:to-emerald-600 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                {loading ? "Принимаем..." : "Принять"}
+              </button>
+            ) : (
+              <div className="flex-1 text-center py-3 px-4 text-muted">
+                {getStatusText(order.status)}
+              </div>
+            )}
             
             {/* Сумма заказа */}
-            {order.priceEstimate && (
+            {order.price && (
               <div className="text-right">
                 <div className="text-3xl font-bold text-neon-cyan">
-                  {order.priceEstimate} ₽
+                  {order.price} ₽
                 </div>
               </div>
             )}

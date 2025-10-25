@@ -44,17 +44,26 @@ export default function DriverOrdersPage() {
   useEffect(() => {
     const mockDriver: Driver = {
       id: "driver-1",
-      city: "Белово",
       name: "Иван Петров",
-      phone: "+7 (999) 123-45-67"
+      phone: "+7 (999) 123-45-67",
+      location: { lat: 55.753993, lon: 37.622093 },
+      status: "ONLINE",
+      carModel: "Hyundai Solaris",
+      carColor: "Белый",
+      carNumber: "А123ВЕ777",
+      city: "Белово" // Дополнительное поле для UI
     };
     setDriver(mockDriver);
   }, []); // Убираем setDriver из зависимостей
 
   // Инициализация данных - только когда driver изменился
   useEffect(() => {
+    console.log('🔄 useEffect для инициализации, driver:', driver, 'loading:', loading);
     if (driver && !loading) {
+      console.log('✅ Вызываем initialize');
       initialize();
+    } else {
+      console.log('❌ Не вызываем initialize, driver:', !!driver, 'loading:', loading);
     }
   }, [driver?.id]); // Только когда ID водителя изменился
 
@@ -76,7 +85,7 @@ export default function DriverOrdersPage() {
       
       if (response.ok) {
         // Обновляем статус заказа
-        updateOrder(orderId, { status: "taken" });
+        updateOrder(orderId, { status: "ACCEPTED" });
         
         // Удаляем из списка
         removeOrder(orderId);
@@ -112,9 +121,13 @@ export default function DriverOrdersPage() {
   // Получение заказов для отображения - мемоизированное значение
   const displayOrders = useMemo(() => {
     if (selectedZoneId) {
-      return getOrdersByZone(selectedZoneId);
+      const zoneOrders = getOrdersByZone(selectedZoneId);
+      console.log('🎯 displayOrders (зона):', zoneOrders.length, zoneOrders);
+      return zoneOrders;
     }
-    return getFilteredOrders();
+    const filtered = getFilteredOrders();
+    console.log('🎯 displayOrders (все):', filtered.length, filtered);
+    return filtered;
   }, [selectedZoneId, getOrdersByZone, getFilteredOrders]);
 
   // Получение заголовка - мемоизированное значение

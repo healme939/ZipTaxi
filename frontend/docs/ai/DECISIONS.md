@@ -134,4 +134,28 @@
 
 **Альтернативы**: PostgreSQL с Docker, MongoDB
 
+---
+
+## ADR-009: Синхронизация типов данных frontend-backend
+
+**Статус**: Принято  
+**Файлы**: `types/orders.ts`, `store/useOrdersStore.ts`, `components/orders/OrderCard.tsx`
+
+**Решение**: Синхронизировать типы данных между frontend и backend для корректной работы API.
+
+**Обоснование**:
+- Frontend и backend использовали разные структуры данных
+- Заказы загружались, но не отображались из-за несоответствия типов
+- Фильтрация работала с неправильными полями и статусами
+
+**Изменения**:
+- Order: `pickup/dropoff` → `fromAddress/toAddress`, `fromPoint/toPoint`
+- Статусы: `"active"/"taken"` → `"PENDING"/"ACCEPTED"/"STARTED"/"COMPLETED"/"CANCELLED"`
+- Driver: добавлены поля `location`, `status`, `carModel`, `carColor`, `carNumber`
+- Фильтрация: исправлен статус с `"active"` на `"PENDING"`
+
+**Результат**: Кабинет водителя теперь корректно отображает заказы из API.
+
+---
+
 🧠 При изменениях обновите этот документ.

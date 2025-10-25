@@ -15,37 +15,43 @@ export type CityZones = {
 
 export type Order = {
   id: string;
-  city?: string;
-  pickup: {
-    address: string;
-    lat: number;
-    lng: number;
-  };
-  dropoff: {
-    address: string;
-    lat: number;
-    lng: number;
-  };
-  payment: "cash" | "card";
-  fareClass: "economy" | "comfort" | "business";
-  price: number;
+  userId: string;
+  driverId: string | null;
+  fromAddress: string;
+  fromPoint: { lat: number; lng: number };
+  toAddress: string;
+  toPoint: { lat: number; lng: number };
   distance: number;
   duration: number;
+  price: number;
+  status: "PENDING" | "ACCEPTED" | "STARTED" | "COMPLETED" | "CANCELLED";
+  orderType: "PASSENGER" | "CARGO" | "DELIVERY" | "SCHEDULED";
+  settings: any;
   comment?: string;
-  note?: string;
+  createdAt: string;
+  updatedAt: string;
+  acceptedAt: string | null;
+  startedAt: string | null;
+  completedAt: string | null;
+  
+  // Дополнительные поля для UI (вычисляемые)
+  city?: string;
   zoneId?: string;
   zoneName?: string;
-  createdAt: string;
-  status: "active" | "taken" | "cancelled" | "completed";
 };
 
 export type Driver = {
   id: string;
-  city: string;
-  lat?: number;
-  lng?: number;
   name: string;
   phone: string;
+  location: { lat: number; lon: number };
+  status: "OFFLINE" | "ONLINE" | "BUSY";
+  carModel?: string;
+  carColor?: string;
+  carNumber?: string;
+  
+  // Дополнительные поля для UI
+  city?: string;
 };
 
 export type OrderFilters = {

@@ -106,7 +106,9 @@
       "path": "components/orders/OrderCard.tsx",
       "exports": ["default"],
       "uses": ["@/types/orders", "@/lib/geo"],
-      "docRefs": []
+      "docRefs": [],
+      "status": "updated",
+      "note": "Обновлен для работы с новой структурой Order. Исправлены поля fromAddress/toAddress, добавлены функции для orderType и status, обновлена логика отображения кнопки принятия заказа."
     },
     {
       "path": "components/orders/OrderCardSkeleton.tsx",
@@ -132,7 +134,9 @@
       "path": "store/useOrdersStore.ts",
       "stateKeys": ["orders", "zones", "driver", "loading", "error", "gpsStatus", "viewMode", "selectedZoneId", "filters", "distanceCache"],
       "actions": ["setDriver", "setOrders", "setZones", "setLoading", "setError", "setGpsStatus", "setViewMode", "setSelectedZoneId", "setFilters", "getFilteredOrders", "getOrdersByZone", "getZoneOrderCounts", "getDistanceToOrder", "addOrder", "removeOrder", "updateOrder", "initialize", "refreshOrders"],
-      "usedBy": ["app/driver/orders/page.tsx", "hooks/useOrders.ts"]
+      "usedBy": ["app/driver/orders/page.tsx", "hooks/useOrders.ts"],
+      "status": "updated",
+      "note": "Исправлена фильтрация заказов - изменен статус с 'active' на 'PENDING'. Обновлены поля в фильтрах (fromAddress/toAddress вместо pickup/dropoff). Добавлено логирование для отладки."
     },
     {
       "path": "store/useRideStore.ts",
@@ -146,7 +150,9 @@
       "path": "backend/src/orders/orders.controller.ts",
       "routes": ["POST /orders", "GET /orders", "GET /orders/pending", "GET /orders/:id", "PATCH /orders/:id/accept", "PATCH /orders/:id/start", "PATCH /orders/:id/complete", "PATCH /orders/:id/cancel"],
       "dto": ["CreateOrderDto"],
-      "usedBy": ["lib/api.ts", "hooks/useOrders.ts"]
+      "usedBy": ["lib/api.ts", "hooks/useOrders.ts"],
+      "status": "working",
+      "note": "API работает корректно, возвращает 2 заказа из файловой БД. CORS настроен для localhost:3000."
     },
     {
       "path": "backend/src/orders/orders.service.ts",
@@ -180,7 +186,9 @@
     {
       "path": "types/orders.ts",
       "exports": ["Order", "Driver", "Zone", "CityZones", "OrderFilters", "ViewMode", "GpsStatus"],
-      "usedBy": ["store/useOrdersStore.ts", "components/orders/OrderCard.tsx", "components/orders/OrderFilters.tsx", "components/orders/ZonesGrid.tsx", "components/orders/CitySelect.tsx", "components/orders/GpsStatusBadge.tsx", "hooks/useOrders.ts"]
+      "usedBy": ["store/useOrdersStore.ts", "components/orders/OrderCard.tsx", "components/orders/OrderFilters.tsx", "components/orders/ZonesGrid.tsx", "components/orders/CitySelect.tsx", "components/orders/GpsStatusBadge.tsx", "hooks/useOrders.ts"],
+      "status": "updated",
+      "note": "Исправлены типы Order и Driver для соответствия backend API. Убраны поля pickup/dropoff, добавлены fromAddress/toAddress, fromPoint/toPoint. Статусы изменены на PENDING/ACCEPTED/STARTED/COMPLETED/CANCELLED."
     },
     {
       "path": "types/ride.ts",

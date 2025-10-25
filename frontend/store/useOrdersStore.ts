@@ -62,7 +62,11 @@ export const useOrdersStore = create<OrdersState>((set, get) => ({
 
   // Базовые действия
   setDriver: (driver) => set({ driver }),
-  setOrders: (orders) => set({ orders }),
+  setOrders: (orders) => {
+    console.log('🔄 setOrders вызывается с заказами:', orders.length);
+    set({ orders });
+    console.log('✅ setOrders выполнен');
+  },
   setZones: (zones) => set({ zones }),
   setLoading: (loading) => set({ loading }),
   setError: (error) => set({ error }),
@@ -80,28 +84,29 @@ export const useOrdersStore = create<OrdersState>((set, get) => ({
     console.log('🔍 Фильтрация заказов:', { 
       totalOrders: orders.length, 
       orders: orders.map(o => ({ id: o.id, status: o.status })),
-      filters 
+      filters,
+      timestamp: new Date().toISOString()
     });
     
-    let filtered = orders.filter(order => order.status === "active");
+    let filtered = orders.filter(order => order.status === "PENDING");
     console.log('✅ Активные заказы после фильтрации по статусу:', filtered.length);
     
-    // Фильтр по тарифу
+    // Фильтр по типу заказа
     if (filters.fareClass) {
-      filtered = filtered.filter(order => order.fareClass === filters.fareClass);
+      filtered = filtered.filter(order => order.orderType === filters.fareClass);
     }
     
-    // Фильтр по способу оплаты
-    if (filters.payment) {
-      filtered = filtered.filter(order => order.payment === filters.payment);
-    }
+    // Фильтр по способу оплаты (пока не используется в новой структуре)
+    // if (filters.payment) {
+    //   filtered = filtered.filter(order => order.payment === filters.payment);
+    // }
     
     // Фильтр по поиску
     if (filters.search) {
       const search = filters.search.toLowerCase();
       filtered = filtered.filter(order => 
-        order.pickup.address.toLowerCase().includes(search) ||
-        order.dropoff.address.toLowerCase().includes(search)
+        order.fromAddress.toLowerCase().includes(search) ||
+        order.toAddress.toLowerCase().includes(search)
       );
     }
     
@@ -121,7 +126,7 @@ export const useOrdersStore = create<OrdersState>((set, get) => ({
   // Получение заказов по зоне
   getOrdersByZone: (zoneId) => {
     const { orders } = get();
-    return orders.filter(order => order.zoneId === zoneId && order.status === "active");
+    return orders.filter(order => order.zoneId === zoneId && order.status === "PENDING");
   },
 
   // Подсчет заказов по зонам
@@ -130,7 +135,7 @@ export const useOrdersStore = create<OrdersState>((set, get) => ({
     const counts: Record<string, number> = {};
     
     orders
-      .filter(order => order.status === "active" && order.zoneId)
+      .filter(order => order.status === "PENDING" && order.zoneId)
       .forEach(order => {
         counts[order.zoneId!] = (counts[order.zoneId!] || 0) + 1;
       });
@@ -155,7 +160,7 @@ export const useOrdersStore = create<OrdersState>((set, get) => ({
     
     const distance = haversineDistance(
       driver.lat, driver.lng,
-      order.pickup.lat, order.pickup.lng
+      order.fromPoint.lat, order.fromPoint.lng
     );
     
     distanceCache.set(cacheKey, distance);
@@ -181,8 +186,13 @@ export const useOrdersStore = create<OrdersState>((set, get) => ({
   initialize: async () => {
     const { setLoading, setError, setGpsStatus, driver, loading } = get();
     
+    console.log('🚀 initialize вызван, driver:', driver, 'loading:', loading);
+    
     // Предотвращаем повторную инициализацию
-    if (loading) return;
+    if (loading) {
+      console.log('⏳ Уже загружается, пропускаем');
+      return;
+    }
     
     setLoading(true);
     setError(null);
@@ -222,7 +232,12 @@ export const useOrdersStore = create<OrdersState>((set, get) => ({
   refreshOrders: async () => {
     const { driver, setOrders, setZones, setError } = get();
     
-    if (!driver?.city) return;
+    console.log('🔄 refreshOrders вызван, driver:', driver);
+    
+    if (!driver?.city) {
+      console.log('❌ Нет города у водителя, пропускаем загрузку заказов');
+      return;
+    }
     
     try {
       // Используем наш API клиент для загрузки заказов
@@ -238,35 +253,43 @@ export const useOrdersStore = create<OrdersState>((set, get) => ({
         // Преобразуем заказы из backend в формат frontend
         const orders: Order[] = backendOrders.map((order: any) => ({
           id: order.id,
-          city: driver?.city || 'Белово', // Используем город водителя
-          status: order.status === 'PENDING' ? 'active' : 
-                 order.status === 'ACCEPTED' ? 'taken' : 
-                 order.status === 'STARTED' ? 'taken' : 
-                 order.status === 'COMPLETED' ? 'completed' : 'cancelled',
-          pickup: {
-            address: order.fromAddress,
-            lat: order.fromPoint.lat,
-            lng: order.fromPoint.lng
-          },
-          dropoff: {
-            address: order.toAddress,
-            lat: order.toPoint.lat,
-            lng: order.toPoint.lng
-          },
-          fareClass: order.orderType === 'PASSENGER' ? 'economy' : 'comfort',
-          payment: 'cash', // По умолчанию наличные
-          price: order.price,
+          userId: order.userId,
+          driverId: order.driverId,
+          fromAddress: order.fromAddress,
+          fromPoint: order.fromPoint,
+          toAddress: order.toAddress,
+          toPoint: order.toPoint,
           distance: order.distance,
           duration: order.duration,
-          comment: order.comment || '',
-          note: order.comment || '', // Дублируем для совместимости
+          price: order.price,
+          status: order.status,
+          orderType: order.orderType,
+          settings: order.settings,
+          comment: order.comment,
           createdAt: order.createdAt,
-          zoneId: null, // Пока без зон
-          zoneName: null
+          updatedAt: order.updatedAt,
+          acceptedAt: order.acceptedAt,
+          startedAt: order.startedAt,
+          completedAt: order.completedAt,
+          
+          // Дополнительные поля для UI
+          city: driver?.city || 'Белово',
+          zoneId: undefined,
+          zoneName: undefined
         }));
         
         console.log('✅ Преобразованные заказы для frontend:', orders);
         setOrders(orders);
+        console.log('💾 setOrders вызван, количество заказов:', orders.length);
+        
+        // Проверяем состояние сразу после setOrders
+        setTimeout(() => {
+          const currentState = get();
+          console.log('🔍 Состояние после setOrders:', { 
+            ordersCount: currentState.orders.length,
+            orders: currentState.orders.map(o => ({ id: o.id, status: o.status }))
+          });
+        }, 100);
       } else {
         throw new Error(`HTTP ${ordersResponse.status}: ${ordersResponse.statusText}`);
       }
