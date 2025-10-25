@@ -124,5 +124,73 @@
     "id": "4",
     "createdAt": "2025-10-25T23:01:09.655Z",
     "updatedAt": "2025-10-25T23:01:09.655Z"
+  },
+  {
+    "userId": "user-1",
+    "driverId": null,
+    "fromAddress": "Инской, Парковая улица, 4",
+    "fromPoint": {
+      "lat": 54.432204
+    },
+    "toAddress": "Белово, Юбилейная улица, 2",
+    "toPoint": {
+      "lat": 54.412013
+    },
+    "distance": 11651,
+    "duration": 976,
+    "price": 353,
+    "status": "PENDING",
+    "orderType": "PASSENGER",
+    "settings": {
+      "type": "passenger",
+      "passenger": {
+        "comfort": "economy",
+        "hasLuggage": false,
+        "luggageSize": "small",
+        "needChildSeat": false,
+        "needWheelchairAccess": false
+      }
+    },
+    "comment": "",
+    "acceptedAt": null,
+    "startedAt": null,
+    "completedAt": null,
+    "id": "5",
+    "createdAt": "2025-10-25T23:15:20.974Z",
+    "updatedAt": "2025-10-25T23:15:20.974Z"
+  },
+  {
+    "userId": "user-1",
+    "driverId": null,
+    "fromAddress": "Инской, Парковая улица, 4",
+    "fromPoint": {
+      "lat": 54.432204
+    },
+    "toAddress": "Белово, Юбилейная улица, 2",
+    "toPoint": {
+      "lat": 54.412013
+    },
+    "distance": 11651,
+    "duration": 976,
+    "price": 353,
+    "status": "PENDING",
+    "orderType": "PASSENGER",
+    "settings": {
+      "type": "passenger",
+      "passenger": {
+        "comfort": "economy",
+        "hasLuggage": false,
+        "luggageSize": "small",
+        "needChildSeat": false,
+        "needWheelchairAccess": false
+      }
+    },
+    "comment": "",
+    "acceptedAt": null,
+    "startedAt": null,
+    "completedAt": null,
+    "id": "6",
+    "createdAt": "2025-10-25T23:15:28.281Z",
+    "updatedAt": "2025-10-25T23:15:28.281Z"
   }
 ]

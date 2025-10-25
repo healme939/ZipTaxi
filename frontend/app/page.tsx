@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 
 import Map2GIS from "@/components/Map2GIS";
 import AddressField from "@/components/AddressField";
@@ -11,10 +11,46 @@ import RideTypeSelector from "@/components/RideTypeSelector";
 import SettingsModal from "@/components/SettingsModal";
 import RideInfo from "@/components/RideInfo";
 import { useRideStore } from "@/store/useRideStore";
+import { getRoute, calcPrice } from "@/lib/dgis";
 
 export default function Page() {
   const [isSettingsModalOpen, setIsSettingsModalOpen] = useState(false);
-  const { currentOrder, orderError, isSearchingDriver, showRideInfo } = useRideStore();
+  const { 
+    currentOrder, 
+    orderError, 
+    isSearchingDriver, 
+    showRideInfo, 
+    distance, 
+    duration, 
+    price,
+    fromPoint,
+    toPoint,
+    tariff,
+    surge,
+    setCalc,
+    setLoading
+  } = useRideStore();
+
+  // Автоматический расчет маршрута когда выбраны оба адреса
+  useEffect(() => {
+    const calculateRoute = async () => {
+      if (!fromPoint || !toPoint || distance) return; // Не пересчитываем если уже есть данные
+      
+      try {
+        setLoading(true);
+        const { d, t } = await getRoute(fromPoint, toPoint);
+        const calculatedPrice = calcPrice(tariff, surge, d, t);
+        setCalc(d, t, calculatedPrice);
+        console.log("🛣️ Автоматический расчет маршрута:", { d, t, calculatedPrice });
+      } catch (error) {
+        console.error("❌ Ошибка автоматического расчета маршрута:", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    calculateRoute();
+  }, [fromPoint, toPoint, tariff, surge, distance, setCalc, setLoading]);
 
 
   return (
@@ -74,12 +110,12 @@ export default function Page() {
                       <AddressField kind="to" label="Куда" />
 
                       {/* Показываем либо тип заказа, либо информацию о поездке */}
-                      {showRideInfo ? (
-                        /* Информация о поездке - показываем когда пользователь хочет видеть детали */
+                      {(distance && duration && price) ? (
+                        /* Информация о поездке - показываем когда есть данные о маршруте */
                         <RideInfo />
                       ) : (
                         <>
-                          {/* Выбор типа заказа - показываем по умолчанию */}
+                          {/* Выбор типа заказа - показываем когда нет данных о маршруте */}
                           <div>
                             <h3 className="text-sm font-medium text-muted mb-2">Тип заказа</h3>
                             <RideTypeSelector 
