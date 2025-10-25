@@ -55,13 +55,20 @@
 - **Файлы**: lib/dgis.ts, components/Map2GIS.tsx
 - **Функции**: маршруты, геокодирование, подсказки адресов
 
+### Backend API
+- **Файлы**: lib/api.ts, components/SearchButton.tsx
+- **Функции**: создание заказов, получение заказов, управление заказами
+- **Endpoints**: POST /orders, GET /orders, PATCH /orders/:id/accept
+
 ## Зависимости
 
 ### Критические связи
 - AddressField → useRideStore + dgis
 - MobilePages → все основные компоненты
 - OrderCard → types/orders + geo utils
+- SearchButton → useRideStore + dgis + api (создание заказов)
 - API клиент → все backend операции
+- Главная страница → useRideStore (отображение статуса заказа)
 
 ### Утилиты
 - **lib/pricing.ts**: расчет стоимости (5 использований)

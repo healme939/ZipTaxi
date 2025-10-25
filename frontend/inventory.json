@@ -63,8 +63,10 @@
     {
       "path": "components/SearchButton.tsx",
       "exports": ["default"],
-      "uses": ["@/store/useRideStore", "@/lib/dgis"],
-      "docRefs": []
+      "uses": ["@/store/useRideStore", "@/lib/dgis", "@/lib/api"],
+      "docRefs": [],
+      "status": "updated",
+      "note": "Добавлено создание заказа через API. Кнопка теперь рассчитывает маршрут, создает заказ в БД и показывает статус."
     },
     {
       "path": "components/SettingsButton.tsx",
@@ -194,6 +196,16 @@
       "path": "types/ride.ts",
       "exports": ["RideType", "PassengerRideSettings", "CargoRideSettings", "DeliveryRideSettings", "ScheduledRideSettings", "RideSettings", "TaxiRide"],
       "usedBy": ["store/useRideStore.ts", "components/DeliverySettings.tsx", "components/PassengerSettings.tsx", "components/RideSettings.tsx", "components/RideTypeSelector.tsx", "lib/pricing.ts"]
+    }
+  ],
+  "pages": [
+    {
+      "path": "app/page.tsx",
+      "exports": ["default"],
+      "uses": ["@/components/Map2GIS", "@/components/AddressField", "@/components/Farebar", "@/components/SearchButton", "@/components/SwapButton", "@/components/Brand", "@/components/MobilePages", "@/components/RideTypeSelector", "@/components/SettingsModal", "@/components/PriceBreakdown", "@/store/useRideStore"],
+      "docRefs": [],
+      "status": "updated",
+      "note": "Главная страница с формой создания заказа. Добавлено отображение статуса создания заказа и ошибок."
     }
   ],
   "utils_hooks": [
