@@ -128,7 +128,7 @@ export default function DriverOrdersPage() {
     const filtered = getFilteredOrders();
     console.log('🎯 displayOrders (все):', filtered.length, filtered);
     return filtered;
-  }, [selectedZoneId, getOrdersByZone, getFilteredOrders]);
+  }, [selectedZoneId, orders, getOrdersByZone, getFilteredOrders]);
 
   // Получение заголовка - мемоизированное значение
   const pageTitle = useMemo(() => {
