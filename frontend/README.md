@@ -48,7 +48,7 @@ ziptaxi/
 ├── components/
 │   ├── AddressField.tsx # Поле ввода адреса с автодополнением
 │   ├── Brand.tsx        # Логотип и брендинг
-│   ├── Farebar.tsx      # Панель тарифов и расчета цены
+│   ├── RideInfo.tsx     # Информация о поездке (расстояние, время, стоимость)
 │   ├── Map2GIS.tsx      # Карта 2GIS
 │   ├── SearchButton.tsx # Кнопка поиска поездки
 │   └── SwapButton.tsx   # Кнопка смены адресов местами

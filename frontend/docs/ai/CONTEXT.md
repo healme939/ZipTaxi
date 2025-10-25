@@ -12,7 +12,7 @@
 - **UI элементы**: Brand, SwapButton, SearchButton, SettingsButton
 - **Формы**: AddressField, RideTypeSelector, SettingsModal
 - **Настройки**: RideSettings, PassengerSettings, DeliverySettings
-- **Отображение**: Farebar, PriceBreakdown, Map2GIS, MobilePages
+- **Отображение**: RideInfo, PriceBreakdown, Map2GIS, MobilePages
 
 ### Компоненты заказов (7)
 - **Карточки**: OrderCard, OrderCardSkeleton

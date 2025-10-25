@@ -90,5 +90,39 @@
     "id": "3",
     "createdAt": "2025-10-25T22:46:38.557Z",
     "updatedAt": "2025-10-25T22:46:38.557Z"
+  },
+  {
+    "userId": "user-1",
+    "driverId": null,
+    "fromAddress": "Инской, улица Дунаевского, 1а",
+    "fromPoint": {
+      "lat": 54.42859
+    },
+    "toAddress": "Белово, Юбилейная улица, 2",
+    "toPoint": {
+      "lat": 54.412013
+    },
+    "distance": 11462,
+    "duration": 915,
+    "price": 346,
+    "status": "PENDING",
+    "orderType": "PASSENGER",
+    "settings": {
+      "type": "passenger",
+      "passenger": {
+        "comfort": "economy",
+        "hasLuggage": false,
+        "luggageSize": "small",
+        "needChildSeat": false,
+        "needWheelchairAccess": false
+      }
+    },
+    "comment": "",
+    "acceptedAt": null,
+    "startedAt": null,
+    "completedAt": null,
+    "id": "4",
+    "createdAt": "2025-10-25T23:01:09.655Z",
+    "updatedAt": "2025-10-25T23:01:09.655Z"
   }
 ]

@@ -19,10 +19,12 @@
       "docRefs": []
     },
     {
-      "path": "components/Farebar.tsx",
+      "path": "components/RideInfo.tsx",
       "exports": ["default"],
-      "uses": ["@/store/useRideStore", "@/lib/dgis", "@/lib/pricing"],
-      "docRefs": []
+      "uses": ["@/store/useRideStore", "@/lib/dgis"],
+      "docRefs": [],
+      "status": "new",
+      "note": "Новый компонент для отображения информации о поездке (расстояние, время, стоимость). Заменил Farebar."
     },
     {
       "path": "components/Map2GIS.tsx",
@@ -144,7 +146,7 @@
       "path": "store/useRideStore.ts",
       "stateKeys": ["fromPoint", "toPoint", "fromLabel", "toLabel", "tariff", "surge", "distance", "duration", "price", "loading", "rideType", "rideSettings", "currentOrder", "orderError"],
       "actions": ["setFrom", "setTo", "clearFrom", "clearTo", "setTariff", "setCalc", "setLoading", "swap", "setRideType", "updatePassengerSettings", "resetRideSettings", "setCurrentOrder", "setOrderError", "clearOrder"],
-      "usedBy": ["components/AddressField.tsx", "components/DeliverySettings.tsx", "components/Farebar.tsx", "components/Map2GIS.tsx", "components/MobilePages.tsx", "components/PassengerSettings.tsx", "components/PriceBreakdown.tsx", "components/RideSettings.tsx", "components/RideTypeSelector.tsx", "components/SearchButton.tsx", "components/SettingsButton.tsx", "components/SettingsModal.tsx", "components/SwapButton.tsx"]
+      "usedBy": ["components/AddressField.tsx", "components/DeliverySettings.tsx", "components/RideInfo.tsx", "components/Map2GIS.tsx", "components/MobilePages.tsx", "components/PassengerSettings.tsx", "components/PriceBreakdown.tsx", "components/RideSettings.tsx", "components/RideTypeSelector.tsx", "components/SearchButton.tsx", "components/SettingsButton.tsx", "components/SettingsModal.tsx", "components/SwapButton.tsx"]
     }
   ],
   "api": [
@@ -202,7 +204,7 @@
     {
       "path": "app/page.tsx",
       "exports": ["default"],
-      "uses": ["@/components/Map2GIS", "@/components/AddressField", "@/components/Farebar", "@/components/SearchButton", "@/components/SwapButton", "@/components/Brand", "@/components/MobilePages", "@/components/RideTypeSelector", "@/components/SettingsModal", "@/components/PriceBreakdown", "@/store/useRideStore"],
+      "uses": ["@/components/Map2GIS", "@/components/AddressField", "@/components/RideInfo", "@/components/SearchButton", "@/components/SwapButton", "@/components/Brand", "@/components/MobilePages", "@/components/RideTypeSelector", "@/components/SettingsModal", "@/components/PriceBreakdown", "@/store/useRideStore"],
       "docRefs": [],
       "status": "updated",
       "note": "Главная страница с формой создания заказа. Добавлено отображение статуса создания заказа и ошибок."
@@ -219,7 +221,7 @@
     },
     {
       "path": "lib/dgis.ts",
-      "usedBy": ["components/AddressField.tsx", "components/Farebar.tsx", "components/MobilePages.tsx", "components/SearchButton.tsx"]
+      "usedBy": ["components/AddressField.tsx", "components/RideInfo.tsx", "components/MobilePages.tsx", "components/SearchButton.tsx"]
     },
     {
       "path": "lib/geo.ts",
@@ -227,7 +229,7 @@
     },
     {
       "path": "lib/pricing.ts",
-      "usedBy": ["components/Farebar.tsx", "components/MobilePages.tsx", "components/PriceBreakdown.tsx", "lib/api.ts"]
+      "usedBy": ["components/MobilePages.tsx", "components/PriceBreakdown.tsx", "lib/api.ts"]
     }
   ],
   "integrations": [
