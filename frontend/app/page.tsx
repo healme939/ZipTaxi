@@ -117,7 +117,6 @@ export default function Page() {
                         <>
                           {/* Выбор типа заказа - показываем когда нет данных о маршруте */}
                           <div>
-                            <h3 className="text-sm font-medium text-muted mb-2">Тип заказа</h3>
                             <RideTypeSelector 
                               compact={true} 
                               onOpenSettings={() => setIsSettingsModalOpen(true)}
