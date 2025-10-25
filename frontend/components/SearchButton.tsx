@@ -19,7 +19,8 @@ export default function SearchButton() {
     setCurrentOrder,
     setOrderError,
     setSearchingDriver,
-    isSearchingDriver
+    isSearchingDriver,
+    setShowRideInfo
   } = useRideStore();
 
   async function onClick() {
@@ -32,6 +33,9 @@ export default function SearchButton() {
       const { d, t } = await getRoute(fromPoint, toPoint);
       const price = calcPrice(tariff, surge, d, t);
       setCalc(d, t, price);
+      
+      // 2. Показываем информацию о поездке
+      setShowRideInfo(true);
       
       // 2. Создаем заказ
       console.log('🚀 Создаем заказ:', { fromLabel, toLabel, fromPoint, toPoint, price, rideType });

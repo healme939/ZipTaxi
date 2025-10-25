@@ -14,7 +14,7 @@ import { useRideStore } from "@/store/useRideStore";
 
 export default function Page() {
   const [isSettingsModalOpen, setIsSettingsModalOpen] = useState(false);
-  const { currentOrder, orderError, isSearchingDriver, distance, duration, price } = useRideStore();
+  const { currentOrder, orderError, isSearchingDriver, showRideInfo } = useRideStore();
 
 
   return (
@@ -74,12 +74,12 @@ export default function Page() {
                       <AddressField kind="to" label="Куда" />
 
                       {/* Показываем либо тип заказа, либо информацию о поездке */}
-                      {distance && duration && price ? (
-                        /* Информация о поездке - показываем когда есть данные о маршруте */
+                      {showRideInfo ? (
+                        /* Информация о поездке - показываем когда пользователь хочет видеть детали */
                         <RideInfo />
                       ) : (
                         <>
-                          {/* Выбор типа заказа - показываем только если нет информации о поездке */}
+                          {/* Выбор типа заказа - показываем по умолчанию */}
                           <div>
                             <h3 className="text-sm font-medium text-muted mb-2">Тип заказа</h3>
                             <RideTypeSelector 
