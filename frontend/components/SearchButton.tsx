@@ -1,19 +1,71 @@
 "use client";
 import { useRideStore } from "@/store/useRideStore";
 import { calcPrice, getRoute } from "@/lib/dgis";
+import { api } from "@/lib/api";
 
 export default function SearchButton() {
-  const { fromPoint, toPoint, tariff, surge, setCalc, setLoading, loading } = useRideStore();
+  const { 
+    fromPoint, 
+    toPoint, 
+    fromLabel, 
+    toLabel, 
+    tariff, 
+    surge, 
+    setCalc, 
+    setLoading, 
+    loading,
+    rideType,
+    rideSettings,
+    setCurrentOrder,
+    setOrderError
+  } = useRideStore();
 
   async function onClick() {
     if (!fromPoint || !toPoint) return;
     try {
       setLoading(true);
+      setOrderError(null);
+      
+      // 1. Рассчитываем маршрут
       const { d, t } = await getRoute(fromPoint, toPoint);
-      setCalc(d, t, calcPrice(tariff, surge, d, t));
-      // тут можно нарисовать маршрут на карте, если потребуется
-    } catch (e:any) {
-      alert(e?.message ?? "Ошибка маршрута");
+      const price = calcPrice(tariff, surge, d, t);
+      setCalc(d, t, price);
+      
+      // 2. Создаем заказ
+      console.log('🚀 Создаем заказ:', { fromLabel, toLabel, fromPoint, toPoint, price, rideType });
+      
+      const orderData = {
+        userId: "user-1", // В реальном приложении это будет из auth
+        fromAddress: fromLabel,
+        fromPoint: { lat: fromPoint.lat, lng: fromPoint.lng },
+        toAddress: toLabel,
+        toPoint: { lat: toPoint.lat, lng: toPoint.lng },
+        distance: d,
+        duration: t,
+        price: price,
+        orderType: rideType === "passenger" ? "PASSENGER" : 
+                   rideType === "cargo" ? "CARGO" : 
+                   rideType === "delivery" ? "DELIVERY" : "PASSENGER",
+        settings: rideSettings,
+        comment: ""
+      };
+      
+      const result = await api.createOrder(orderData);
+      
+      if (result.error) {
+        throw new Error(result.error);
+      }
+      
+      console.log('✅ Заказ создан:', result.data);
+      setCurrentOrder(result.data);
+      
+      // Показываем уведомление
+      alert(`Заказ создан! ID: ${result.data?.id}`);
+      
+    } catch (e: any) {
+      console.error('❌ Ошибка создания заказа:', e);
+      setOrderError(e?.message ?? "Ошибка создания заказа");
+      alert(e?.message ?? "Ошибка создания заказа");
     } finally {
       setLoading(false);
     }
@@ -31,7 +83,7 @@ export default function SearchButton() {
           <span className="h-5 w-5 animate-spin rounded-full border-2 border-white/30 border-t-white" />
         )}
         <span className="relative z-10">
-          {loading ? "Поиск..." : "Найти поездку"}
+          {loading ? "Создаем заказ..." : "Найти поездку"}
         </span>
       </div>
       <div className="absolute inset-0 rounded-2xl bg-gradient-to-r from-neon-cyan/20 via-neon-purple/20 to-neon-pink/20 opacity-0 transition-opacity duration-300 group-hover:opacity-100" />

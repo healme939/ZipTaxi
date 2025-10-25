@@ -11,9 +11,11 @@ import MobilePages from "@/components/MobilePages";
 import RideTypeSelector from "@/components/RideTypeSelector";
 import SettingsModal from "@/components/SettingsModal";
 import PriceBreakdown from "@/components/PriceBreakdown";
+import { useRideStore } from "@/store/useRideStore";
 
 export default function Page() {
   const [isSettingsModalOpen, setIsSettingsModalOpen] = useState(false);
+  const { currentOrder, orderError } = useRideStore();
 
 
   return (
@@ -84,6 +86,24 @@ export default function Page() {
 
                 {/* Кнопка поиска — в самом низу */}
                 <SearchButton />
+                
+                {/* Статус заказа */}
+                {currentOrder && (
+                  <div className="mt-4 p-4 bg-green-500/20 border border-green-500/30 rounded-lg">
+                    <div className="text-green-400 font-medium">✅ Заказ создан!</div>
+                    <div className="text-sm text-green-300 mt-1">
+                      ID: {currentOrder.id} | Статус: {currentOrder.status}
+                    </div>
+                  </div>
+                )}
+                
+                {/* Ошибка создания заказа */}
+                {orderError && (
+                  <div className="mt-4 p-4 bg-red-500/20 border border-red-500/30 rounded-lg">
+                    <div className="text-red-400 font-medium">❌ Ошибка создания заказа</div>
+                    <div className="text-sm text-red-300 mt-1">{orderError}</div>
+                  </div>
+                )}
               </div>
             </div>
           </div>
