@@ -33,6 +33,22 @@ export default function PriceBreakdown({ compact = false }: PriceBreakdownProps)
         Разбивка стоимости
       </h3>
       
+      {/* Информация о расстоянии и времени */}
+      <div className="mb-4 p-3 bg-panel/40 rounded-lg border border-line/30">
+        <div className="flex justify-between items-center">
+          <div className="flex flex-col gap-1">
+            <span className="text-sm text-muted">
+              {(distance / 1000).toFixed(1)} км • {Math.round(duration / 60)} мин
+            </span>
+            <span className="text-xs text-muted">Расстояние и время</span>
+          </div>
+          <div className="text-right">
+            <span className="text-lg font-bold text-neon-cyan">{price} ₽</span>
+            <div className="text-xs text-muted">Стоимость</div>
+          </div>
+        </div>
+      </div>
+      
       <div className="space-y-3">
         {/* Базовая стоимость */}
         <div className="flex justify-between items-center">
