@@ -28,6 +28,7 @@ type State = {
   // Поля для заказов
   currentOrder: Order | null;
   orderError: string | null;
+  isSearchingDriver: boolean;
   
   setFrom: (label: string, pt?: Pt) => void;
   setTo: (label: string, pt?: Pt) => void;
@@ -47,6 +48,7 @@ type State = {
   setCurrentOrder: (order: Order | null) => void;
   setOrderError: (error: string | null) => void;
   clearOrder: () => void;
+  setSearchingDriver: (searching: boolean) => void;
 };
 
 export const useRideStore = create<State>((set, get) => ({
@@ -68,6 +70,7 @@ export const useRideStore = create<State>((set, get) => ({
   // Начальные значения для заказов
   currentOrder: null,
   orderError: null,
+  isSearchingDriver: false,
   
   setFrom: (label, pt) => {
     console.log("📍 Store: setFrom вызван:", { label, pt });
@@ -174,6 +177,15 @@ export const useRideStore = create<State>((set, get) => ({
   
   clearOrder: () => {
     console.log("🗑️ Store: clearOrder вызван");
-    set({ currentOrder: null, orderError: null });
+    set({ 
+      currentOrder: null, 
+      orderError: null,
+      isSearchingDriver: false
+    });
+  },
+  
+  setSearchingDriver: (searching) => {
+    console.log("🔍 Store: setSearchingDriver вызван:", searching);
+    set({ isSearchingDriver: searching });
   },
 }));

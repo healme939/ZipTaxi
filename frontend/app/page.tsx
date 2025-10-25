@@ -14,7 +14,7 @@ import { useRideStore } from "@/store/useRideStore";
 
 export default function Page() {
   const [isSettingsModalOpen, setIsSettingsModalOpen] = useState(false);
-  const { currentOrder, orderError } = useRideStore();
+  const { currentOrder, orderError, isSearchingDriver } = useRideStore();
 
 
   return (
@@ -50,56 +50,89 @@ export default function Page() {
               </div>
 
               {/* Параметры справа */}
-              <div className="grid gap-6 rounded-3xl border border-line/20 bg-panel/60 backdrop-blur-xl p-6 neon-purple">
-                <h2 className="text-2xl font-bold bg-gradient-to-r from-neon-cyan to-neon-pink bg-clip-text text-transparent">
+              <div className="flex flex-col h-[600px] rounded-3xl border border-line/20 bg-panel/60 backdrop-blur-xl p-6 neon-purple">
+                <h2 className="text-2xl font-bold bg-gradient-to-r from-neon-cyan to-neon-pink bg-clip-text text-transparent mb-6">
                   Параметры поездки
                 </h2>
 
-                {/* Откуда */}
-                <AddressField kind="from" label="Откуда" />
+                {/* Основное содержимое с фиксированной высотой */}
+                <div className="flex-1 flex flex-col gap-4 min-h-0">
+                  {/* Показываем форму только если не ищем водителя */}
+                  {!isSearchingDriver && (
+                    <>
+                      {/* Откуда */}
+                      <AddressField kind="from" label="Откуда" />
 
-                {/* Кнопка «поменять местами» */}
-                <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 -my-1">
-                  <span className="h-px bg-gradient-to-r from-transparent via-neon-cyan/30 to-transparent" />
-                  <SwapButton />
-                  <span className="h-px bg-gradient-to-r from-transparent via-neon-pink/30 to-transparent" />
-                </div>
+                      {/* Кнопка «поменять местами» */}
+                      <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 -my-1">
+                        <span className="h-px bg-gradient-to-r from-transparent via-neon-cyan/30 to-transparent" />
+                        <SwapButton />
+                        <span className="h-px bg-gradient-to-r from-transparent via-neon-pink/30 to-transparent" />
+                      </div>
 
-                {/* Куда */}
-                <AddressField kind="to" label="Куда" />
+                      {/* Куда */}
+                      <AddressField kind="to" label="Куда" />
 
-                {/* Выбор типа заказа - над блоком с ценой */}
-                <div>
-                  <h3 className="text-sm font-medium text-muted mb-2">Тип заказа</h3>
-                  <RideTypeSelector 
-                    compact={true} 
-                    onOpenSettings={() => setIsSettingsModalOpen(true)}
-                  />
-                </div>
+                      {/* Выбор типа заказа - над блоком с ценой */}
+                      <div>
+                        <h3 className="text-sm font-medium text-muted mb-2">Тип заказа</h3>
+                        <RideTypeSelector 
+                          compact={true} 
+                          onOpenSettings={() => setIsSettingsModalOpen(true)}
+                        />
+                      </div>
 
-                {/* Информация о поездке */}
-                <RideInfo />
+                      {/* Информация о поездке */}
+                      <RideInfo />
+                    </>
+                  )}
 
-                {/* Кнопка поиска — в самом низу */}
-                <SearchButton />
-                
-                {/* Статус заказа */}
-                {currentOrder && (
-                  <div className="mt-4 p-4 bg-green-500/20 border border-green-500/30 rounded-lg">
-                    <div className="text-green-400 font-medium">✅ Заказ создан!</div>
-                    <div className="text-sm text-green-300 mt-1">
-                      ID: {currentOrder.id} | Статус: {currentOrder.status}
+                  {/* Показываем поиск водителя */}
+                  {isSearchingDriver && (
+                    <div className="flex-1 flex flex-col items-center justify-center gap-4">
+                      <div className="text-center">
+                        <div className="text-2xl font-bold bg-gradient-to-r from-neon-cyan to-neon-pink bg-clip-text text-transparent mb-2">
+                          Ищем водителя...
+                        </div>
+                        <div className="text-muted">
+                          Пожалуйста, подождите
+                        </div>
+                      </div>
+                      
+                      {/* Анимация загрузки */}
+                      <div className="flex space-x-2">
+                        <div className="w-3 h-3 bg-neon-cyan rounded-full animate-bounce"></div>
+                        <div className="w-3 h-3 bg-neon-purple rounded-full animate-bounce" style={{animationDelay: '0.1s'}}></div>
+                        <div className="w-3 h-3 bg-neon-pink rounded-full animate-bounce" style={{animationDelay: '0.2s'}}></div>
+                      </div>
                     </div>
+                  )}
+
+                  {/* Кнопка поиска — в самом низу */}
+                  <div className="mt-auto">
+                    <SearchButton />
                   </div>
-                )}
+                </div>
                 
-                {/* Ошибка создания заказа */}
-                {orderError && (
-                  <div className="mt-4 p-4 bg-red-500/20 border border-red-500/30 rounded-lg">
-                    <div className="text-red-400 font-medium">❌ Ошибка создания заказа</div>
-                    <div className="text-sm text-red-300 mt-1">{orderError}</div>
-                  </div>
-                )}
+                {/* Статус заказа - фиксированная область внизу */}
+                <div className="mt-4 space-y-2">
+                  {currentOrder && (
+                    <div className="p-4 bg-green-500/20 border border-green-500/30 rounded-lg">
+                      <div className="text-green-400 font-medium">✅ Заказ создан!</div>
+                      <div className="text-sm text-green-300 mt-1">
+                        ID: {currentOrder.id} | Статус: {currentOrder.status}
+                      </div>
+                    </div>
+                  )}
+                  
+                  {/* Ошибка создания заказа */}
+                  {orderError && (
+                    <div className="p-4 bg-red-500/20 border border-red-500/30 rounded-lg">
+                      <div className="text-red-400 font-medium">❌ Ошибка создания заказа</div>
+                      <div className="text-sm text-red-300 mt-1">{orderError}</div>
+                    </div>
+                  )}
+                </div>
               </div>
             </div>
           </div>

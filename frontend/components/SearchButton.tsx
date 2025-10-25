@@ -17,7 +17,9 @@ export default function SearchButton() {
     rideType,
     rideSettings,
     setCurrentOrder,
-    setOrderError
+    setOrderError,
+    setSearchingDriver,
+    isSearchingDriver
   } = useRideStore();
 
   async function onClick() {
@@ -59,8 +61,11 @@ export default function SearchButton() {
       console.log('✅ Заказ создан:', result.data);
       setCurrentOrder(result.data);
       
+      // Запускаем поиск водителя
+      setSearchingDriver(true);
+      
       // Показываем уведомление
-      alert(`Заказ создан! ID: ${result.data?.id}`);
+      alert(`Заказ создан! ID: ${result.data?.id}. Ищем водителя...`);
       
     } catch (e: any) {
       console.error('❌ Ошибка создания заказа:', e);
@@ -83,7 +88,9 @@ export default function SearchButton() {
           <span className="h-5 w-5 animate-spin rounded-full border-2 border-white/30 border-t-white" />
         )}
         <span className="relative z-10">
-          {loading ? "Создаем заказ..." : "Найти поездку"}
+          {loading ? "Создаем заказ..." : 
+           isSearchingDriver ? "Ищем водителя..." : 
+           "Найти поездку"}
         </span>
       </div>
       <div className="absolute inset-0 rounded-2xl bg-gradient-to-r from-neon-cyan/20 via-neon-purple/20 to-neon-pink/20 opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
