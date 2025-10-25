@@ -34,6 +34,9 @@ export default function SearchButton() {
       const price = calcPrice(tariff, surge, d, t);
       setCalc(d, t, price);
       
+      // Небольшая задержка чтобы store успел обновиться
+      await new Promise(resolve => setTimeout(resolve, 100));
+      
       // 2. Показываем информацию о поездке
       setShowRideInfo(true);
       

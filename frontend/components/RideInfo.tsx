@@ -5,8 +5,20 @@ import { fmtDist, fmtMin } from "@/lib/dgis";
 export default function RideInfo() {
   const { distance, duration, price, setShowRideInfo } = useRideStore();
 
+  console.log("🔍 RideInfo: рендеринг с данными:", { distance, duration, price });
+
+  // Показываем заглушку если нет данных о маршруте
   if (!distance || !duration || !price) {
-    return null;
+    return (
+      <div className="rounded-2xl border border-line/20 bg-panel/40 backdrop-blur-sm p-4 space-y-3">
+        <div className="flex justify-center items-center py-8">
+          <div className="text-center">
+            <div className="text-muted mb-2">Нет данных о маршруте</div>
+            <div className="text-xs text-muted">Выберите адреса для расчета</div>
+          </div>
+        </div>
+      </div>
+    );
   }
 
   const handleEdit = () => {
