@@ -108,7 +108,7 @@ export default function DriverOrdersPage() {
     const order = orders.find(o => o.id === orderId);
     if (order) {
       // Заглушка для открытия карты
-      alert(`Открытие карты для заказа ${orderId}\nОт: ${order.pickup.address}\nДо: ${order.dropoff.address}`);
+      alert(`Открытие карты для заказа ${orderId}\nОт: ${order.fromAddress}\nДо: ${order.toAddress}`);
     }
   }, [orders]);
 
@@ -148,8 +148,10 @@ export default function DriverOrdersPage() {
           if (driver) {
             setDriver({ 
               ...driver, 
-              lat: position.coords.latitude, 
-              lng: position.coords.longitude 
+              location: { 
+                lat: position.coords.latitude, 
+                lon: position.coords.longitude 
+              }
             });
           }
           setGpsStatus("ok");
