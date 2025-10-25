@@ -9,6 +9,7 @@ import Brand from "@/components/Brand";
 import MobilePages from "@/components/MobilePages";
 import RideTypeSelector from "@/components/RideTypeSelector";
 import SettingsModal from "@/components/SettingsModal";
+import RideInfo from "@/components/RideInfo";
 import { useRideStore } from "@/store/useRideStore";
 
 export default function Page() {
@@ -75,6 +76,9 @@ export default function Page() {
                     onOpenSettings={() => setIsSettingsModalOpen(true)}
                   />
                 </div>
+
+                {/* Информация о поездке */}
+                <RideInfo />
 
                 {/* Кнопка поиска — в самом низу */}
                 <SearchButton />
