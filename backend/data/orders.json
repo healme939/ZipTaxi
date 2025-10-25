@@ -1,0 +1,60 @@
+[
+  {
+    "id": "1",
+    "userId": "user1",
+    "driverId": "driver1",
+    "fromAddress": "ул. Ленина, 1",
+    "fromPoint": {
+      "lat": 55.753993,
+      "lng": 37.622093
+    },
+    "toAddress": "Красная площадь, 1",
+    "toPoint": {
+      "lat": 55.7522,
+      "lng": 37.6156
+    },
+    "distance": 1500,
+    "duration": 300,
+    "price": 250,
+    "status": "PENDING",
+    "orderType": "PASSENGER",
+    "settings": {
+      "comfort": "economy"
+    },
+    "comment": "Поторопитесь!",
+    "createdAt": "2025-10-25T20:55:10.653Z",
+    "updatedAt": "2025-10-25T20:55:10.653Z",
+    "acceptedAt": null,
+    "startedAt": null,
+    "completedAt": null
+  },
+  {
+    "id": "2",
+    "userId": "user2",
+    "driverId": null,
+    "fromAddress": "ул. Пушкина, 10",
+    "fromPoint": {
+      "lat": 55.76,
+      "lng": 37.6
+    },
+    "toAddress": "ул. Горького, 5",
+    "toPoint": {
+      "lat": 55.74,
+      "lng": 37.65
+    },
+    "distance": 5000,
+    "duration": 900,
+    "price": 500,
+    "status": "PENDING",
+    "orderType": "CARGO",
+    "settings": {
+      "cargoType": "small"
+    },
+    "comment": "Хрупкий груз",
+    "createdAt": "2025-10-25T20:55:10.653Z",
+    "updatedAt": "2025-10-25T20:55:10.653Z",
+    "acceptedAt": null,
+    "startedAt": null,
+    "completedAt": null
+  }
+]

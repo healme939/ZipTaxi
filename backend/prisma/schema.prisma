@@ -1,0 +1,45 @@
+// AI:DOC-REF CONTEXT#models DECISIONS#prisma-database-2024-12-19 RULES#database-structure
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model Order {
+  id          String    @id @default(uuid())
+  userId      String
+  driverId    String?   // Optional, assigned when driver accepts
+  fromAddress String
+  fromPoint   Json
+  toAddress   String
+  toPoint     Json
+  distance    Float
+  duration    Float
+  price       Float
+  status      String    @default("PENDING") // PENDING, ACCEPTED, STARTED, COMPLETED, CANCELLED
+  orderType   String    @default("PASSENGER") // PASSENGER, CARGO, DELIVERY, SCHEDULED
+  settings    Json      @default("{}") // JSONB for flexible settings
+  comment     String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  acceptedAt  DateTime?
+  startedAt   DateTime?
+  completedAt DateTime?
+}
+
+model Driver {
+  id        String  @id @default(uuid())
+  name      String
+  phone     String  @unique
+  location  Json    @default("{\"lat\": 0, \"lon\": 0}") // Current location
+  status    String  @default("OFFLINE") // OFFLINE, ONLINE, BUSY
+  carModel  String?
+  carColor  String?
+  carNumber String?
+}

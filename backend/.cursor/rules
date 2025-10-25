@@ -1,0 +1,11 @@
+{
+  "rules": [
+    "Ты работаешь в контексте backend (NestJS + Prisma + PostgreSQL).",
+    "Всегда учитывать файлы backend/docs/ai/* если они существуют.",
+    "Сначала обновляй backend/inventory.json по коду, затем обновляй или генерируй Markdown в backend/docs/ai/.",
+    "Не придумывай фактов — опирайся только на backend/inventory.json и git diff.",
+    "При изменениях схемы Prisma, контроллеров или DTO обновляй backend/docs/ai/DECISIONS.md и CONTEXT.md.",
+    "Не изменять frontend-логику, компоненты или Zustand stores без явного указания.",
+    "Пояснять любые изменения перед кодом (2–3 пункта)."
+  ]
+}

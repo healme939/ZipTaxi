@@ -1,0 +1,85 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Оптимизация html для мобильных устройств */
+html {
+  height: 100vh;
+  height: 100dvh;
+  width: 100%;
+}
+
+/* Отключаем скролл на мобильных устройствах */
+@media (max-width: 1023px) {
+  html, body {
+    overflow: hidden;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+  }
+}
+
+/* Стили для модальных окон (без скролла) - только для мобильных */
+@media (max-width: 1023px) {
+  html.modal-open, body.modal-open {
+    overflow: hidden;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+  }
+}
+
+/* Неоновый градиентный фон */
+body{
+  @apply text-text bg-bg;
+  background:
+    radial-gradient(1200px 800px at 20% 20%, rgba(0,245,255,.08), transparent 60%),
+    radial-gradient(1000px 600px at 80% 80%, rgba(255,0,128,.06), transparent 70%),
+    radial-gradient(800px 500px at 50% 50%, rgba(124,58,237,.04), transparent 80%),
+    #0a0a0f;
+  min-height: 100vh;
+  min-height: 100dvh; /* Dynamic viewport height для мобильных */
+}
+
+/* Стили для модальных окон на десктопе (только блокировка скролла) */
+@media (min-width: 1024px) {
+  body.modal-open {
+    overflow: hidden;
+  }
+}
+
+/* Неоновые эффекты */
+.neon-glow {
+  box-shadow: 
+    0 0 20px rgba(0,245,255,.3),
+    0 0 40px rgba(0,245,255,.2),
+    0 0 60px rgba(0,245,255,.1);
+}
+
+.neon-pink {
+  box-shadow: 
+    0 0 20px rgba(255,0,128,.3),
+    0 0 40px rgba(255,0,128,.2),
+    0 0 60px rgba(255,0,128,.1);
+}
+
+.neon-purple {
+  box-shadow: 
+    0 0 20px rgba(124,58,237,.3),
+    0 0 40px rgba(124,58,237,.2),
+    0 0 60px rgba(124,58,237,.1);
+}
+
+/* Анимация пульсации */
+@keyframes neon-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.7; }
+}
+
+.neon-pulse {
+  animation: neon-pulse 2s ease-in-out infinite;
+}

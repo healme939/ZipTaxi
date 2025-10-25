@@ -1,0 +1,228 @@
+{
+  "components": [
+    {
+      "path": "components/AddressField.tsx",
+      "exports": ["default"],
+      "uses": ["@/store/useRideStore", "@/lib/dgis"],
+      "docRefs": []
+    },
+    {
+      "path": "components/Brand.tsx",
+      "exports": ["default"],
+      "uses": [],
+      "docRefs": []
+    },
+    {
+      "path": "components/DeliverySettings.tsx",
+      "exports": ["default"],
+      "uses": ["@/types/ride", "@/store/useRideStore"],
+      "docRefs": []
+    },
+    {
+      "path": "components/Farebar.tsx",
+      "exports": ["default"],
+      "uses": ["@/store/useRideStore", "@/lib/dgis", "@/lib/pricing"],
+      "docRefs": []
+    },
+    {
+      "path": "components/Map2GIS.tsx",
+      "exports": ["default"],
+      "uses": ["@/store/useRideStore"],
+      "docRefs": []
+    },
+    {
+      "path": "components/MobilePages.tsx",
+      "exports": ["default"],
+      "uses": ["@/components/Map2GIS", "@/components/AddressField", "@/components/RideTypeSelector", "@/store/useRideStore", "@/lib/dgis", "@/lib/pricing", "@/lib/api"],
+      "docRefs": []
+    },
+    {
+      "path": "components/PassengerSettings.tsx",
+      "exports": ["default"],
+      "uses": ["@/types/ride", "@/store/useRideStore"],
+      "docRefs": []
+    },
+    {
+      "path": "components/PriceBreakdown.tsx",
+      "exports": ["default"],
+      "uses": ["@/store/useRideStore", "@/lib/pricing"],
+      "docRefs": []
+    },
+    {
+      "path": "components/RideSettings.tsx",
+      "exports": ["default"],
+      "uses": ["@/store/useRideStore", "@/components/PassengerSettings", "@/components/DeliverySettings"],
+      "docRefs": []
+    },
+    {
+      "path": "components/RideTypeSelector.tsx",
+      "exports": ["default"],
+      "uses": ["@/types/ride", "@/store/useRideStore"],
+      "docRefs": []
+    },
+    {
+      "path": "components/SearchButton.tsx",
+      "exports": ["default"],
+      "uses": ["@/store/useRideStore", "@/lib/dgis"],
+      "docRefs": []
+    },
+    {
+      "path": "components/SettingsButton.tsx",
+      "exports": ["default"],
+      "uses": ["@/store/useRideStore"],
+      "docRefs": []
+    },
+    {
+      "path": "components/SettingsModal.tsx",
+      "exports": ["default"],
+      "uses": ["@/store/useRideStore", "@/components/RideSettings"],
+      "docRefs": []
+    },
+    {
+      "path": "components/SwapButton.tsx",
+      "exports": ["default"],
+      "uses": ["@/store/useRideStore"],
+      "docRefs": []
+    },
+    {
+      "path": "components/orders/AutoAssignmentToggle.tsx",
+      "exports": ["default"],
+      "uses": [],
+      "docRefs": []
+    },
+    {
+      "path": "components/orders/CitySelect.tsx",
+      "exports": ["default"],
+      "uses": ["@/types/orders"],
+      "docRefs": []
+    },
+    {
+      "path": "components/orders/GpsStatusBadge.tsx",
+      "exports": ["default"],
+      "uses": ["@/types/orders"],
+      "docRefs": []
+    },
+    {
+      "path": "components/orders/OrderCard.tsx",
+      "exports": ["default"],
+      "uses": ["@/types/orders", "@/lib/geo"],
+      "docRefs": []
+    },
+    {
+      "path": "components/orders/OrderCardSkeleton.tsx",
+      "exports": ["default"],
+      "uses": [],
+      "docRefs": []
+    },
+    {
+      "path": "components/orders/OrderFilters.tsx",
+      "exports": ["default"],
+      "uses": ["@/types/orders"],
+      "docRefs": []
+    },
+    {
+      "path": "components/orders/ZonesGrid.tsx",
+      "exports": ["default"],
+      "uses": ["@/types/orders"],
+      "docRefs": []
+    }
+  ],
+  "stores": [
+    {
+      "path": "store/useOrdersStore.ts",
+      "stateKeys": ["orders", "zones", "driver", "loading", "error", "gpsStatus", "viewMode", "selectedZoneId", "filters", "distanceCache"],
+      "actions": ["setDriver", "setOrders", "setZones", "setLoading", "setError", "setGpsStatus", "setViewMode", "setSelectedZoneId", "setFilters", "getFilteredOrders", "getOrdersByZone", "getZoneOrderCounts", "getDistanceToOrder", "addOrder", "removeOrder", "updateOrder", "initialize", "refreshOrders"],
+      "usedBy": ["app/driver/orders/page.tsx", "hooks/useOrders.ts"]
+    },
+    {
+      "path": "store/useRideStore.ts",
+      "stateKeys": ["fromPoint", "toPoint", "fromLabel", "toLabel", "tariff", "surge", "distance", "duration", "price", "loading", "rideType", "rideSettings", "currentOrder", "orderError"],
+      "actions": ["setFrom", "setTo", "clearFrom", "clearTo", "setTariff", "setCalc", "setLoading", "swap", "setRideType", "updatePassengerSettings", "resetRideSettings", "setCurrentOrder", "setOrderError", "clearOrder"],
+      "usedBy": ["components/AddressField.tsx", "components/DeliverySettings.tsx", "components/Farebar.tsx", "components/Map2GIS.tsx", "components/MobilePages.tsx", "components/PassengerSettings.tsx", "components/PriceBreakdown.tsx", "components/RideSettings.tsx", "components/RideTypeSelector.tsx", "components/SearchButton.tsx", "components/SettingsButton.tsx", "components/SettingsModal.tsx", "components/SwapButton.tsx"]
+    }
+  ],
+  "api": [
+    {
+      "path": "backend/src/orders/orders.controller.ts",
+      "routes": ["POST /orders", "GET /orders", "GET /orders/pending", "GET /orders/:id", "PATCH /orders/:id/accept", "PATCH /orders/:id/start", "PATCH /orders/:id/complete", "PATCH /orders/:id/cancel"],
+      "dto": ["CreateOrderDto"],
+      "usedBy": ["lib/api.ts", "hooks/useOrders.ts"]
+    },
+    {
+      "path": "backend/src/orders/orders.service.ts",
+      "routes": [],
+      "dto": ["CreateOrderDto", "UpdateOrderDto"],
+      "usedBy": ["backend/src/orders/orders.controller.ts"]
+    },
+    {
+      "path": "backend/src/drivers/drivers.controller.ts",
+      "routes": ["GET /drivers", "GET /drivers/active", "GET /drivers/:id", "PATCH /drivers/:id/location"],
+      "dto": [],
+      "usedBy": ["lib/api.ts"]
+    },
+    {
+      "path": "backend/src/drivers/drivers.service.ts",
+      "routes": [],
+      "dto": [],
+      "usedBy": ["backend/src/drivers/drivers.controller.ts"]
+    }
+  ],
+  "models": [
+    {
+      "path": "backend/prisma/schema.prisma",
+      "entities": ["Order", "Driver"],
+      "relations": [],
+      "status": "unused",
+      "note": "Prisma схема не используется, данные приходят через API"
+    }
+  ],
+  "types": [
+    {
+      "path": "types/orders.ts",
+      "exports": ["Order", "Driver", "Zone", "CityZones", "OrderFilters", "ViewMode", "GpsStatus"],
+      "usedBy": ["store/useOrdersStore.ts", "components/orders/OrderCard.tsx", "components/orders/OrderFilters.tsx", "components/orders/ZonesGrid.tsx", "components/orders/CitySelect.tsx", "components/orders/GpsStatusBadge.tsx", "hooks/useOrders.ts"]
+    },
+    {
+      "path": "types/ride.ts",
+      "exports": ["RideType", "PassengerRideSettings", "CargoRideSettings", "DeliveryRideSettings", "ScheduledRideSettings", "RideSettings", "TaxiRide"],
+      "usedBy": ["store/useRideStore.ts", "components/DeliverySettings.tsx", "components/PassengerSettings.tsx", "components/RideSettings.tsx", "components/RideTypeSelector.tsx", "lib/pricing.ts"]
+    }
+  ],
+  "utils_hooks": [
+    {
+      "path": "hooks/useOrders.ts",
+      "usedBy": ["app/driver/orders/page.tsx"]
+    },
+    {
+      "path": "lib/api.ts",
+      "usedBy": ["hooks/useOrders.ts", "components/MobilePages.tsx"]
+    },
+    {
+      "path": "lib/dgis.ts",
+      "usedBy": ["components/AddressField.tsx", "components/Farebar.tsx", "components/MobilePages.tsx", "components/SearchButton.tsx"]
+    },
+    {
+      "path": "lib/geo.ts",
+      "usedBy": ["store/useOrdersStore.ts", "components/orders/OrderCard.tsx"]
+    },
+    {
+      "path": "lib/pricing.ts",
+      "usedBy": ["components/Farebar.tsx", "components/MobilePages.tsx", "components/PriceBreakdown.tsx", "lib/api.ts"]
+    }
+  ],
+  "integrations": [
+    {
+      "name": "2ГИС",
+      "entryPoints": ["lib/dgis.ts", "components/Map2GIS.tsx"],
+      "description": "Карты, геолокация, маршруты и поиск адресов",
+      "status": "active",
+      "apiKey": "NEXT_PUBLIC_DGIS_KEY"
+    },
+    {
+      "name": "Telegram MiniApp",
+      "entryPoints": [],
+      "description": "Интеграция с Telegram Mini App (планируется)",
+      "status": "planned"
+    }
+  ]
+}

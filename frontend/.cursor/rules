@@ -1,0 +1,11 @@
+{
+  "rules": [
+    "Ты работаешь в контексте фронтенда (Next.js + Zustand + TailwindCSS).",
+    "Всегда учитывать файлы frontend/docs/ai/* если они существуют.",
+    "Сначала обновляй frontend/inventory.json по коду, затем обновляй или генерируй Markdown в frontend/docs/ai/.",
+    "Не придумывай фактов — опирайся только на frontend/inventory.json и git diff.",
+    "При изменениях API-вызовов (fetch, axios, api.ts) обновляй frontend/docs/ai/DECISIONS.md и CONTEXT.md.",
+    "Не вносить изменений в backend или его API без явного указания.",
+    "Пояснять любые изменения перед кодом (2–3 пункта)."
+  ]
+}

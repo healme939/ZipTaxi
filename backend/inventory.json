@@ -1,0 +1,387 @@
+{
+  "components": [
+    {
+      "path": "src/app.module.ts",
+      "exports": ["AppModule"],
+      "imports": [
+        "@nestjs/common",
+        "@nestjs/config",
+        "./orders/orders.module",
+        "./drivers/drivers.module",
+        "./database/database.module",
+        "./app.controller",
+        "./app.service"
+      ],
+      "uses": ["ConfigModule", "DatabaseModule", "OrdersModule", "DriversModule", "AppController", "AppService"],
+      "docRefs": ["CONTEXT#api", "DECISIONS#nestjs-backend-2024-12-19", "RULES#api-structure"]
+    },
+    {
+      "path": "src/main.ts",
+      "exports": ["bootstrap"],
+      "imports": [
+        "@nestjs/core",
+        "./app.module",
+        "@nestjs/common",
+        "@nestjs/swagger"
+      ],
+      "uses": ["NestFactory", "AppModule", "ValidationPipe", "DocumentBuilder", "SwaggerModule"],
+      "docRefs": ["CONTEXT#api", "DECISIONS#nestjs-backend-2024-12-19", "RULES#api-structure"]
+    },
+    {
+      "path": "src/app.controller.ts",
+      "exports": ["AppController"],
+      "imports": [
+        "@nestjs/common",
+        "@nestjs/swagger",
+        "./app.service"
+      ],
+      "uses": ["Controller", "Get", "ApiTags", "ApiOperation", "ApiResponse", "AppService"],
+      "docRefs": []
+    },
+    {
+      "path": "src/app.service.ts",
+      "exports": ["AppService"],
+      "imports": ["@nestjs/common"],
+      "uses": ["Injectable"],
+      "docRefs": []
+    },
+    {
+      "path": "src/orders/orders.controller.ts",
+      "exports": ["OrdersController", "OrderStatus"],
+      "imports": [
+        "@nestjs/common",
+        "@nestjs/swagger",
+        "./orders.service",
+        "./dto/create-order.dto"
+      ],
+      "uses": ["Controller", "Get", "Post", "Body", "Patch", "Param", "Delete", "Query", "ApiTags", "ApiOperation", "ApiResponse", "ApiParam", "ApiQuery", "OrdersService", "CreateOrderDto"],
+      "docRefs": ["CONTEXT#api", "DECISIONS#nestjs-backend-2024-12-19", "RULES#api-structure"]
+    },
+    {
+      "path": "src/orders/orders.service.ts",
+      "exports": ["OrdersService"],
+      "imports": [
+        "@nestjs/common",
+        "./dto/create-order.dto",
+        "./dto/update-order.dto",
+        "../database/database.service"
+      ],
+      "uses": ["Injectable", "NotFoundException", "CreateOrderDto", "UpdateOrderDto", "OrderType", "DatabaseService", "Order"],
+      "docRefs": ["CONTEXT#api", "DECISIONS#nestjs-backend-2024-12-19", "RULES#api-structure"]
+    },
+    {
+      "path": "src/orders/orders.module.ts",
+      "exports": ["OrdersModule", "OrdersService"],
+      "imports": [
+        "@nestjs/common",
+        "./orders.service",
+        "./orders.controller"
+      ],
+      "uses": ["Module", "OrdersService", "OrdersController"],
+      "docRefs": []
+    },
+    {
+      "path": "src/orders/dto/create-order.dto.ts",
+      "exports": ["CreateOrderDto", "OrderType"],
+      "imports": [
+        "@nestjs/swagger",
+        "class-validator"
+      ],
+      "uses": ["ApiProperty", "IsString", "IsNumber", "IsObject", "IsOptional", "IsEnum"],
+      "docRefs": ["CONTEXT#api", "DECISIONS#nestjs-backend-2024-12-19", "RULES#api-structure"]
+    },
+    {
+      "path": "src/orders/dto/update-order.dto.ts",
+      "exports": ["UpdateOrderDto"],
+      "imports": [
+        "@nestjs/swagger",
+        "./create-order.dto"
+      ],
+      "uses": ["PartialType", "CreateOrderDto"],
+      "docRefs": []
+    },
+    {
+      "path": "src/drivers/drivers.controller.ts",
+      "exports": ["DriversController"],
+      "imports": [
+        "@nestjs/common",
+        "@nestjs/swagger",
+        "./drivers.service"
+      ],
+      "uses": ["Controller", "Get", "Patch", "Param", "Body", "ApiTags", "ApiOperation", "ApiResponse", "ApiParam", "DriversService"],
+      "docRefs": ["CONTEXT#api", "DECISIONS#nestjs-backend-2024-12-19", "RULES#api-structure"]
+    },
+    {
+      "path": "src/drivers/drivers.service.ts",
+      "exports": ["DriversService"],
+      "imports": [
+        "@nestjs/common",
+        "../database/database.service"
+      ],
+      "uses": ["Injectable", "NotFoundException", "DatabaseService", "Driver"],
+      "docRefs": ["CONTEXT#api", "DECISIONS#nestjs-backend-2024-12-19", "RULES#api-structure"]
+    },
+    {
+      "path": "src/drivers/drivers.module.ts",
+      "exports": ["DriversModule", "DriversService"],
+      "imports": [
+        "@nestjs/common",
+        "./drivers.service",
+        "./drivers.controller"
+      ],
+      "uses": ["Module", "DriversService", "DriversController"],
+      "docRefs": []
+    },
+    {
+      "path": "src/database/database.service.ts",
+      "exports": ["DatabaseService", "Order", "Driver"],
+      "imports": [
+        "@nestjs/common",
+        "fs",
+        "path"
+      ],
+      "uses": ["Injectable", "fs", "path"],
+      "docRefs": ["CONTEXT#api", "CONTEXT#models", "DECISIONS#file-database-2024-12-19", "RULES#database-structure"]
+    },
+    {
+      "path": "src/database/database.module.ts",
+      "exports": ["DatabaseModule", "DatabaseService"],
+      "imports": [
+        "@nestjs/common",
+        "./database.service"
+      ],
+      "uses": ["Module", "Global", "DatabaseService"],
+      "docRefs": []
+    },
+    {
+      "path": "src/prisma/prisma.service.ts",
+      "exports": ["PrismaService"],
+      "imports": ["@nestjs/common"],
+      "uses": ["Injectable", "OnModuleInit"],
+      "docRefs": []
+    },
+    {
+      "path": "src/prisma/prisma.module.ts",
+      "exports": ["PrismaModule", "PrismaService"],
+      "imports": [
+        "@nestjs/common",
+        "./prisma.service"
+      ],
+      "uses": ["Global", "Module", "PrismaService"],
+      "docRefs": []
+    }
+  ],
+  "stores": [],
+  "api": [
+    {
+      "path": "src/orders/orders.controller.ts",
+      "routes": [
+        {
+          "method": "POST",
+          "path": "/orders",
+          "summary": "Создать новый заказ",
+          "dto": "CreateOrderDto",
+          "service": "OrdersService.create"
+        },
+        {
+          "method": "GET",
+          "path": "/orders",
+          "summary": "Получить все заказы",
+          "service": "OrdersService.findAll"
+        },
+        {
+          "method": "GET",
+          "path": "/orders/pending",
+          "summary": "Получить заказы в ожидании",
+          "service": "OrdersService.findByStatus"
+        },
+        {
+          "method": "GET",
+          "path": "/orders/:id",
+          "summary": "Получить заказ по ID",
+          "service": "OrdersService.findOne"
+        },
+        {
+          "method": "PATCH",
+          "path": "/orders/:id/accept",
+          "summary": "Принять заказ водителем",
+          "service": "OrdersService.acceptOrder"
+        },
+        {
+          "method": "PATCH",
+          "path": "/orders/:id/start",
+          "summary": "Начать выполнение заказа",
+          "service": "OrdersService.startOrder"
+        },
+        {
+          "method": "PATCH",
+          "path": "/orders/:id/complete",
+          "summary": "Завершить заказ",
+          "service": "OrdersService.completeOrder"
+        },
+        {
+          "method": "PATCH",
+          "path": "/orders/:id/cancel",
+          "summary": "Отменить заказ",
+          "service": "OrdersService.cancelOrder"
+        }
+      ],
+      "dto": ["CreateOrderDto", "UpdateOrderDto"],
+      "usedBy": "unknown"
+    },
+    {
+      "path": "src/drivers/drivers.controller.ts",
+      "routes": [
+        {
+          "method": "GET",
+          "path": "/drivers",
+          "summary": "Получить всех водителей",
+          "service": "DriversService.findAll"
+        },
+        {
+          "method": "GET",
+          "path": "/drivers/active",
+          "summary": "Получить активных водителей",
+          "service": "DriversService.findActive"
+        },
+        {
+          "method": "GET",
+          "path": "/drivers/:id",
+          "summary": "Получить водителя по ID",
+          "service": "DriversService.findOne"
+        },
+        {
+          "method": "PATCH",
+          "path": "/drivers/:id/location",
+          "summary": "Обновить местоположение водителя",
+          "service": "DriversService.updateLocation"
+        }
+      ],
+      "dto": [],
+      "usedBy": "unknown"
+    },
+    {
+      "path": "src/app.controller.ts",
+      "routes": [
+        {
+          "method": "GET",
+          "path": "/",
+          "summary": "Проверка работоспособности API",
+          "service": "AppService.getHello"
+        },
+        {
+          "method": "GET",
+          "path": "/health",
+          "summary": "Проверка здоровья сервиса",
+          "service": "unknown"
+        }
+      ],
+      "dto": [],
+      "usedBy": "unknown"
+    }
+  ],
+  "models": [
+    {
+      "path": "prisma/schema.prisma",
+      "entities": [
+        {
+          "name": "Order",
+          "fields": [
+            {"name": "id", "type": "String", "constraints": ["@id", "@default(uuid())"]},
+            {"name": "userId", "type": "String"},
+            {"name": "driverId", "type": "String?", "constraints": ["Optional, assigned when driver accepts"]},
+            {"name": "fromAddress", "type": "String"},
+            {"name": "fromPoint", "type": "Json"},
+            {"name": "toAddress", "type": "String"},
+            {"name": "toPoint", "type": "Json"},
+            {"name": "distance", "type": "Float"},
+            {"name": "duration", "type": "Float"},
+            {"name": "price", "type": "Float"},
+            {"name": "status", "type": "String", "constraints": ["@default(\"PENDING\")"]},
+            {"name": "orderType", "type": "String", "constraints": ["@default(\"PASSENGER\")"]},
+            {"name": "settings", "type": "Json", "constraints": ["@default(\"{}\")"]},
+            {"name": "comment", "type": "String?"},
+            {"name": "createdAt", "type": "DateTime", "constraints": ["@default(now())"]},
+            {"name": "updatedAt", "type": "DateTime", "constraints": ["@updatedAt"]},
+            {"name": "acceptedAt", "type": "DateTime?"},
+            {"name": "startedAt", "type": "DateTime?"},
+            {"name": "completedAt", "type": "DateTime?"}
+          ]
+        },
+        {
+          "name": "Driver",
+          "fields": [
+            {"name": "id", "type": "String", "constraints": ["@id", "@default(uuid())"]},
+            {"name": "name", "type": "String"},
+            {"name": "phone", "type": "String", "constraints": ["@unique"]},
+            {"name": "location", "type": "Json", "constraints": ["@default(\"{\\\"lat\\\": 0, \\\"lon\\\": 0}\")"]},
+            {"name": "status", "type": "String", "constraints": ["@default(\"OFFLINE\")"]},
+            {"name": "carModel", "type": "String?"},
+            {"name": "carColor", "type": "String?"},
+            {"name": "carNumber", "type": "String?"}
+          ]
+        }
+      ],
+      "relationships": [],
+      "database": {
+        "provider": "sqlite",
+        "url": "file:./dev.db"
+      },
+      "status": "unused",
+      "note": "Prisma схема настроена, но не используется. Фактически используется файловая БД через DatabaseService"
+    },
+    {
+      "path": "src/database/database.service.ts",
+      "entities": [
+        {
+          "name": "Order",
+          "interface": true,
+          "fields": [
+            {"name": "id", "type": "string"},
+            {"name": "userId", "type": "string"},
+            {"name": "driverId", "type": "string | null"},
+            {"name": "fromAddress", "type": "string"},
+            {"name": "fromPoint", "type": "{ lat: number; lng: number }"},
+            {"name": "toAddress", "type": "string"},
+            {"name": "toPoint", "type": "{ lat: number; lng: number }"},
+            {"name": "distance", "type": "number"},
+            {"name": "duration", "type": "number"},
+            {"name": "price", "type": "number"},
+            {"name": "status", "type": "'PENDING' | 'ACCEPTED' | 'STARTED' | 'COMPLETED' | 'CANCELLED'"},
+            {"name": "orderType", "type": "'PASSENGER' | 'CARGO' | 'DELIVERY' | 'SCHEDULED'"},
+            {"name": "settings", "type": "any"},
+            {"name": "comment", "type": "string | undefined"},
+            {"name": "createdAt", "type": "Date"},
+            {"name": "updatedAt", "type": "Date"},
+            {"name": "acceptedAt", "type": "Date | null"},
+            {"name": "startedAt", "type": "Date | null"},
+            {"name": "completedAt", "type": "Date | null"}
+          ]
+        },
+        {
+          "name": "Driver",
+          "interface": true,
+          "fields": [
+            {"name": "id", "type": "string"},
+            {"name": "name", "type": "string"},
+            {"name": "phone", "type": "string"},
+            {"name": "location", "type": "{ lat: number; lon: number }"},
+            {"name": "status", "type": "'OFFLINE' | 'ONLINE' | 'BUSY'"},
+            {"name": "carModel", "type": "string | undefined"},
+            {"name": "carColor", "type": "string | undefined"},
+            {"name": "carNumber", "type": "string | undefined"}
+          ]
+        }
+      ],
+      "relationships": [],
+      "database": {
+        "type": "file-based",
+        "files": ["data/orders.json", "data/drivers.json"],
+        "status": "active",
+        "note": "Фактически используемая БД - файловая система с JSON файлами"
+      }
+    }
+  ],
+  "utils": [],
+  "integrations": []
+}
