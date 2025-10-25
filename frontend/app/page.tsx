@@ -3,14 +3,12 @@ import { useState } from "react";
 
 import Map2GIS from "@/components/Map2GIS";
 import AddressField from "@/components/AddressField";
-import Farebar from "@/components/Farebar";
 import SearchButton from "@/components/SearchButton";
 import SwapButton from "@/components/SwapButton";
 import Brand from "@/components/Brand";
 import MobilePages from "@/components/MobilePages";
 import RideTypeSelector from "@/components/RideTypeSelector";
 import SettingsModal from "@/components/SettingsModal";
-import PriceBreakdown from "@/components/PriceBreakdown";
 import { useRideStore } from "@/store/useRideStore";
 
 export default function Page() {
@@ -77,12 +75,6 @@ export default function Page() {
                     onOpenSettings={() => setIsSettingsModalOpen(true)}
                   />
                 </div>
-
-                {/* Тарифы + Цена */}
-                <Farebar />
-
-                {/* Разбивка стоимости */}
-                <PriceBreakdown />
 
                 {/* Кнопка поиска — в самом низу */}
                 <SearchButton />
