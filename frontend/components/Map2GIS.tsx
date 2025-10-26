@@ -174,6 +174,14 @@ export default function Map2GIS() {
     
     let debounceTimer: NodeJS.Timeout;
     
+    // При начале движения карты скрываем подсказку
+    const handleMapMove = () => {
+      if (isSelectingOnMap && selectedAddress) {
+        console.log("🗺️ Карта начала движение - скрываем подсказку");
+        setSelectedAddress(null);
+      }
+    };
+    
     const handleMapMoveEnd = () => {
       console.log("📍 moveend событие - карта остановилась");
       
@@ -213,13 +221,15 @@ export default function Map2GIS() {
     };
     
     // Слушаем события карты
+    mapRef.current.on('move', handleMapMove);
     mapRef.current.on('moveend', handleMapMoveEnd);
     
     return () => {
+      mapRef.current?.off('move', handleMapMove);
       mapRef.current?.off('moveend', handleMapMoveEnd);
       clearTimeout(debounceTimer);
     };
-  }, [isSelectingOnMap]); // Этот эффект перезапускается при изменении режима
+  }, [isSelectingOnMap, selectedAddress]); // Этот эффект перезапускается при изменении режима
 
   // Автоматически запрашиваем геолокацию после создания карты
   useEffect(() => {
