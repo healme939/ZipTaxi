@@ -15,6 +15,8 @@ export default function Map2GIS() {
   const ref = useRef<HTMLDivElement>(null);
   const { fromPoint } = useRideStore();
   const mapRef = useRef<any>(null);
+  const markerRef = useRef<any>(null);
+  const circleRef = useRef<any>(null);
   const [userLocation, setUserLocation] = useState<{lon: number, lat: number} | null>(null);
   const [geolocationError, setGeolocationError] = useState(false);
   const locationRequestedRef = useRef(false);
@@ -39,194 +41,98 @@ export default function Map2GIS() {
     }
   };
 
-  // Функция получения геолокации с максимальной точностью
+  // Функция получения геолокации с маркером и кругом
   const getUserLocation = () => {
-    console.log("🔍 getUserLocation вызвана");
-    console.log("🔍 navigator.geolocation:", !!navigator.geolocation);
-    console.log("🔍 location.protocol:", typeof window !== 'undefined' ? location.protocol : 'server');
-    console.log("🔍 location.hostname:", typeof window !== 'undefined' ? location.hostname : 'server');
-    
-    if (!navigator.geolocation) {
-      console.log("❌ Геолокация не поддерживается браузером");
-      return;
-    }
+    if (!mapRef.current) return;
+    if (location.protocol !== 'https:' && location.hostname !== 'localhost') return;
 
-    // Проверяем HTTPS
-    if (typeof window !== 'undefined' && location.protocol !== 'https:' && location.hostname !== 'localhost') {
-      console.log("❌ Геолокация работает только по HTTPS (кроме localhost)");
-      return;
-    }
-
-    console.log("📍 Запрашиваем GPS-геолокацию с максимальной точностью...");
-    console.log("📍 Вызываем navigator.geolocation.getCurrentPosition...");
-    
-    // Сначала пробуем getCurrentPosition с максимальными настройками
     navigator.geolocation.getCurrentPosition(
-      (position) => {
-        console.log("✅ Позиция получена:", position);
-        console.log("✅ Точность:", position.coords.accuracy, "метров");
-        console.log("✅ Высота:", position.coords.altitude);
-        console.log("✅ Скорость:", position.coords.speed);
-        console.log("✅ Источник геолокации:", position.coords.accuracy < 10 ? "🛰️ GPS (высокая точность)" : 
-                   position.coords.accuracy < 100 ? "📡 Сеть + WiFi" : "🌐 Только сеть");
+      (pos) => {
+        const coords: [number, number] = [pos.coords.longitude, pos.coords.latitude];
         
-        const coords = {
-          lon: position.coords.longitude,
-          lat: position.coords.latitude
-        };
-        console.log("✅ Геолокация получена:", coords);
-        setUserLocation(coords);
-        
-        // Центрируем карту на геолокации пользователя
-        if (mapRef.current) {
-          centerMap(coords.lon, coords.lat);
+        // Маркер (переиспользуем один инстанс)
+        if (!markerRef.current) {
+          markerRef.current = new window.mapgl.Marker(mapRef.current, { coordinates: coords });
+        } else {
+          markerRef.current.setCoordinates(coords);
         }
+
+        // Круг точности
+        if (window.mapgl?.Circle) {
+          const r = Math.max(5, Math.floor(pos.coords.accuracy || 0));
+          if (!circleRef.current) {
+            circleRef.current = new window.mapgl.Circle(mapRef.current, {
+              coordinates: coords,
+              radius: r,
+              fillColor: '#1e90ff33',
+              strokeColor: '#1e90ff',
+              strokeWidth: 2,
+            });
+          } else {
+            circleRef.current.setCoordinates(coords);
+            circleRef.current.setRadius(r);
+          }
+        }
+
+        mapRef.current.setCenter(coords);
+        if (mapRef.current.getZoom() < 16) mapRef.current.setZoom(16);
+        
+        setUserLocation({ lon: coords[0], lat: coords[1] });
       },
       (error) => {
-        console.log("❌ Ошибка получения геолокации:", error);
-        console.log("❌ Код ошибки:", error.code);
-        console.log("❌ Сообщение:", error.message);
-        
-        // Если getCurrentPosition не сработал, пробуем watchPosition для GPS
-        if (error.code === error.TIMEOUT || error.code === error.POSITION_UNAVAILABLE) {
-          console.log("🔄 Пробуем watchPosition для получения GPS...");
-          const watchId = navigator.geolocation.watchPosition(
-            (position) => {
-              console.log("🛰️ GPS-позиция получена через watchPosition:", position);
-              console.log("🛰️ Точность GPS:", position.coords.accuracy, "метров");
-              
-              if (position.coords.accuracy < 50) { // Принимаем только точные координаты
-                const coords = {
-                  lon: position.coords.longitude,
-                  lat: position.coords.latitude
-                };
-                console.log("✅ GPS-геолокация получена:", coords);
-                setUserLocation(coords);
-                
-                // Центрируем карту на GPS-координатах
-                if (mapRef.current) {
-                  centerMap(coords.lon, coords.lat);
-                }
-                
-                // Останавливаем отслеживание
-                navigator.geolocation.clearWatch(watchId);
-              }
-            },
-            (watchError) => {
-              console.log("❌ Ошибка watchPosition:", watchError);
-              navigator.geolocation.clearWatch(watchId);
-              setGeolocationError(true);
-            },
-            {
-              enableHighAccuracy: true,
-              timeout: 45000, // 45 секунд для GPS
-              maximumAge: 0
-            }
-          );
-          
-          // Останавливаем watchPosition через 45 секунд
-          setTimeout(() => {
-            navigator.geolocation.clearWatch(watchId);
-            if (!userLocation) {
-              setGeolocationError(true);
-            }
-          }, 45000);
-        } else {
-          setGeolocationError(true);
-        }
+        console.debug("Geolocation error:", error);
+        setGeolocationError(true);
       },
-      {
-        enableHighAccuracy: true,
-        timeout: 30000, // Увеличиваем timeout до 30 секунд для GPS
-        maximumAge: 0, // Не используем кэшированные данные
-        // Дополнительные опции для максимальной точности GPS
-        ...(navigator.geolocation && navigator.geolocation.getCurrentPosition.length > 1 ? {
-          // Если браузер поддерживает дополнительные опции
-        } : {})
-      }
+      { enableHighAccuracy: true, timeout: 10000, maximumAge: 300000 }
     );
   };
 
-  // Автоматически запрашиваем геолокацию при загрузке страницы (только для десктопа)
+  // Инициализация карты
   useEffect(() => {
-    console.log("🔍 Проверка геолокации:", { 
-      locationRequested: locationRequestedRef.current, 
-      userLocation,
-      navigator: !!navigator.geolocation,
-      protocol: location.protocol,
-      hostname: location.hostname,
-      isMobile
+    if (!ref.current || mapRef.current || !window.mapgl) return;
+    
+    // Для мобильных устройств используем координаты Кемерово по умолчанию
+    const defaultLocation = isMobile ? { lon: 86.4465781, lat: 54.4288593 } : { lon: 37.6176, lat: 55.7558 };
+    
+    let center;
+    if (fromPoint) {
+      center = [fromPoint.lon, fromPoint.lat];
+    } else if (userLocation) {
+      center = [userLocation.lon, userLocation.lat];
+    } else {
+      center = [defaultLocation.lon, defaultLocation.lat];
+    }
+    
+    mapRef.current = new window.mapgl.Map(ref.current, {
+      key: '3ef57fe4-30c0-4d90-9380-7b05a7a2422c',
+      center: center,
+      zoom: 12,
     });
     
-    // Для мобильных устройств не запрашиваем геолокацию автоматически
-    if (!locationRequestedRef.current && !isMobile) {
-      console.log("📍 Запрашиваем геолокацию (только для десктопа)...");
+    return () => {
+      markerRef.current?.destroy?.();
+      circleRef.current?.destroy?.();
+      mapRef.current?.destroy?.();
+    };
+  }, []);
+
+  // Автоматически запрашиваем геолокацию после создания карты
+  useEffect(() => {
+    if (mapRef.current && !locationRequestedRef.current && !isMobile) {
       locationRequestedRef.current = true;
       getUserLocation();
-    } else if (isMobile) {
-      console.log("📱 Мобильное устройство - используем координаты Кемерово по умолчанию");
     }
-  }, [isMobile]); // Запускаем при изменении isMobile
+  }, [mapRef.current, isMobile]);
 
   // Экспортируем функции через window
   useEffect(() => {
     (window as any).centerMap2GIS = centerMap;
+    (window as any).getUserLocation2GIS = getUserLocation;
     return () => {
       delete (window as any).centerMap2GIS;
+      delete (window as any).getUserLocation2GIS;
     };
   }, []);
-
-  // Инициализация карты - ждем геолокацию или fromPoint
-  useEffect(() => {
-    console.log("🔍 Проверка создания карты:", { 
-      userLocation, 
-      fromPoint, 
-      mapRef: !!mapRef.current,
-      windowMapgl: typeof window.mapgl,
-      ref: !!ref.current,
-      isMobile
-    });
-    
-    // Для мобильных устройств используем координаты Кемерово по умолчанию
-    const defaultLocation = isMobile ? { lon: 86.4465781, lat: 54.4288593 } : null;
-    
-    // Создаем карту если есть геолокация, fromPoint или это мобильное устройство
-    if ((userLocation || fromPoint || defaultLocation) && typeof window.mapgl !== 'undefined' && ref.current && !mapRef.current) {
-      console.log("🗺️ Создаем карту 2GIS...");
-      
-      try {
-        let center;
-        if (fromPoint) {
-          center = [fromPoint.lon, fromPoint.lat];
-          console.log("📍 Используем fromPoint:", center);
-        } else if (userLocation) {
-          center = [userLocation.lon, userLocation.lat];
-          console.log("📍 Используем userLocation:", center);
-        } else if (defaultLocation) {
-          center = [defaultLocation.lon, defaultLocation.lat];
-          console.log("📍 Используем defaultLocation (Кемерово):", center);
-        }
-        
-        mapRef.current = new window.mapgl.Map(ref.current, {
-          center: center,
-          zoom: 18,
-          key: '3ef57fe4-30c0-4d90-9380-7b05a7a2422c'
-        });
-        
-        console.log("✅ Карта 2GIS создана!");
-      } catch (error) {
-        console.error("❌ Ошибка создания карты:", error);
-      }
-    }
-  }, [userLocation, fromPoint, isMobile]);
-
-  // Отдельный эффект для центрирования карты при изменении геолокации
-  useEffect(() => {
-    if (mapRef.current && userLocation && !fromPoint) {
-      console.log("📍 Центрируем карту на геолокации пользователя:", userLocation);
-      centerMap(userLocation.lon, userLocation.lat);
-    }
-  }, [userLocation, fromPoint]);
 
   return (
     <div ref={ref} className="h-full w-full bg-gray-200 relative">
