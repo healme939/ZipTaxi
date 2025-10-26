@@ -59,6 +59,7 @@ type State = {
   // Методы для работы с режимом выбора на карте
   startSelectingOnMap: (field: "from" | "to") => void;
   stopSelectingOnMap: () => void;
+  setSelectedCityForMap: (settlement: string) => void;
 };
 
 export const useRideStore = create<State>((set, get) => ({
@@ -219,5 +220,10 @@ export const useRideStore = create<State>((set, get) => ({
   stopSelectingOnMap: () => {
     console.log("🗺️ Store: stopSelectingOnMap вызван");
     set({ isSelectingOnMap: false, selectingFor: null });
+  },
+  
+  setSelectedCityForMap: (settlement: string) => {
+    console.log("🏘️ Store: setSelectedCityForMap вызван с settlement:", settlement);
+    set({ fromLabel: settlement });
   },
 }));

@@ -14,7 +14,7 @@ declare global {
 /** Простая карта 2GIS - точно как в рабочем проекте */
 export default function Map2GIS() {
   const ref = useRef<HTMLDivElement>(null);
-  const { fromPoint, setFrom, isSelectingOnMap, selectingFor, stopSelectingOnMap, setTo } = useRideStore();
+  const { fromPoint, setFrom, isSelectingOnMap, selectingFor, stopSelectingOnMap, setTo, setSelectedCityForMap } = useRideStore();
   const mapRef = useRef<any>(null);
   const markerRef = useRef<any>(null);
   const circleRef = useRef<any>(null);
@@ -325,6 +325,12 @@ export default function Map2GIS() {
                         const addressToSave = selectedAddress.settlement || selectedAddress.full_address_name || selectedAddress.title;
                         console.log("✅ Пользователь подтвердил адрес:", addressToSave);
                         console.log("🏘️ Settlement:", selectedAddress.settlement);
+                        
+                        // Устанавливаем settlement в fromLabel для инициализации selectedCity в AddressField
+                        if (selectedAddress.settlement && selectingFor === "from") {
+                          setSelectedCityForMap(selectedAddress.settlement);
+                        }
+                        
                         if (selectingFor === "from") {
                           setFrom(addressToSave, selectedAddress.point);
                         } else if (selectingFor === "to") {

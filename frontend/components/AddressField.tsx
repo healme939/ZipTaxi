@@ -65,6 +65,18 @@ export default function AddressField({ kind, label, onFocus, compact = false, sh
       console.log(`🔍 AddressField ${kind}: обновляем q с '${q}' на '${currentLabel}'`);
       setQ(currentLabel);
       setSelectedValue(currentLabel);
+      
+      // Если для поля "Откуда" пришло settlement - инициализируем selectedCity
+      if (kind === "from" && currentLabel) {
+        const cityInfo = {
+          title: currentLabel,
+          region: "",
+          city: currentLabel,
+          point: undefined
+        };
+        setSelectedCity(cityInfo);
+        console.log("🏘️ AddressField: установлен selectedCity из settlement:", cityInfo);
+      }
     }
   }, [fromLabel, toLabel, kind, q]);
 
