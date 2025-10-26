@@ -38,7 +38,9 @@
       "path": "components/Map2GIS.tsx",
       "exports": ["default"],
       "uses": ["@/store/useRideStore"],
-      "docRefs": []
+      "docRefs": [],
+      "status": "updated",
+      "note": "Добавлен маркер геолокации пользователя с кругом погрешности. Автоматический расчет зума для видимости круга независимо от радиуса (10м - 200км+). Экспорт getUserLocation2GIS через window для ручного вызова."
     },
     {
       "path": "components/MobilePages.tsx",
