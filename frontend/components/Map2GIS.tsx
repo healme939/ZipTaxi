@@ -166,10 +166,16 @@ export default function Map2GIS() {
     const handleMapMoveEnd = () => {
       console.log("📍 moveend событие - карта остановилась");
       
+      // Геокодирование только в режиме выбора на карте
+      if (!isSelectingOnMap) {
+        console.log("🚫 Карта не в режиме выбора - пропускаем геокодирование");
+        return;
+      }
+      
       // Отменяем предыдущий таймер
       clearTimeout(debounceTimer);
       
-      // Устанавливаем небольшой таймер для debounce (не 2 секунды!)
+      // Устанавливаем небольшой таймер для debounce
       debounceTimer = setTimeout(async () => {
         if (!mapRef.current) return;
         
@@ -184,17 +190,10 @@ export default function Map2GIS() {
             console.log("✅ Адрес получен:", result.title);
             console.log("🌍 Город из геокодирования:", result.city);
             
-            // Если мы в режиме выбора на карте - сохраняем адрес для подтверждения
-            if (isSelectingOnMap) {
-              const fullLabel = result.city ? `${result.title}, ${result.city}` : result.title;
-              console.log("🗺️ Режим выбора на карте - сохраняем адрес для подтверждения");
-              setSelectedAddress({ title: fullLabel, city: result.city, point: result.point });
-            } else {
-              // В обычном режиме обновляем store напрямую
-              console.log("📝 Обновляем адрес в store через setFrom");
-              const fullLabel = result.city ? `${result.title}, ${result.city}` : result.title;
-              setFrom(fullLabel, result.point);
-            }
+            // Сохраняем адрес для подтверждения
+            const fullLabel = result.city ? `${result.title}, ${result.city}` : result.title;
+            console.log("🗺️ Режим выбора на карте - сохраняем адрес для подтверждения");
+            setSelectedAddress({ title: fullLabel, city: result.city, point: result.point });
           }
         } catch (error) {
           console.debug("Reverse geocoding error:", error);
@@ -205,32 +204,40 @@ export default function Map2GIS() {
     // Слушаем события карты
     mapRef.current.on('moveend', handleMapMoveEnd);
     
-    // Первое геокодирование сразу после загрузки
-    setTimeout(() => {
-      handleMapMoveEnd();
-    }, 500);
-    
     return () => {
       markerRef.current?.destroy?.();
       circleRef.current?.destroy?.();
       mapRef.current?.destroy?.();
       clearTimeout(debounceTimer);
     };
-  }, []);
+  }, [isSelectingOnMap]);
 
   // Автоматически запрашиваем геолокацию после создания карты
   useEffect(() => {
     // Ждем немного, чтобы карта успела инициализироваться
     const timer = setTimeout(() => {
-      if (mapRef.current && !locationRequestedRef.current && !isMobile) {
+      if (mapRef.current && !locationRequestedRef.current && !isMobile && !isSelectingOnMap) {
         locationRequestedRef.current = true;
         getUserLocation();
       }
     }, 100);
 
     return () => clearTimeout(timer);
-  }, [isMobile]);
+  }, [isMobile, isSelectingOnMap]);
 
+  // Скрываем/показываем маркер и круг в зависимости от режима выбора
+  useEffect(() => {
+    if (!markerRef.current || !circleRef.current) return;
+    
+    if (isSelectingOnMap) {
+      // Скрываем в режиме выбора
+      markerRef.current.destroy();
+      markerRef.current = null;
+      circleRef.current.destroy();
+      circleRef.current = null;
+    }
+  }, [isSelectingOnMap]);
+  
   // Экспортируем функции через window
   useEffect(() => {
     (window as any).centerMap2GIS = centerMap;
@@ -251,21 +258,13 @@ export default function Map2GIS() {
         </div>
       )}
       
-      {/* Маркер пользователя на карте - показываем только в режиме выбора на карте */}
+      {/* Красный pin-маркер для выбора адреса - показываем только в режиме выбора на карте */}
       {isSelectingOnMap && (
         <>
-          {/* Маркер пользователя (синий) */}
-          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-[calc(50%+24px)] z-20 pointer-events-none">
-            <svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
-              {/* Внешний круг */}
-              <circle cx="24" cy="24" r="22" fill="#1e90ff" fillOpacity="0.2"/>
-              {/* Средний круг */}
-              <circle cx="24" cy="24" r="16" fill="#1e90ff" fillOpacity="0.4"/>
-              {/* Внутренний круг */}
-              <circle cx="24" cy="24" r="10" fill="#1e90ff"/>
-              {/* Иконка человека */}
-              <path d="M24 14C24 14 24 12 24 12C23.4696 12 22.9609 12.2107 22.5858 12.5858C22.2107 12.9609 22 13.4696 22 14C22 14 22 16 22 16C22 17.1046 22.8954 18 24 18C25.1046 18 26 17.1046 26 16C26 16 26 14 26 14C26 13.4696 25.7893 12.9609 25.4142 12.5858C25.0391 12.2107 24.5304 12 24 12Z" fill="white"/>
-              <path d="M19 28C19 25.7909 20.7909 24 23 24C25.2091 24 27 25.7909 27 28C27 28 27 32 19 32Z" fill="white"/>
+          {/* Красный pin-маркер */}
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-20 pointer-events-none">
+            <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" className="drop-shadow-lg">
+              <path fill="#ef4444" d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
             </svg>
           </div>
           
