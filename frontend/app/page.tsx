@@ -86,7 +86,7 @@ export default function Page() {
               </div>
 
               {/* Параметры справа */}
-              <div className="flex flex-col h-[600px] rounded-3xl border border-line/20 bg-panel/60 backdrop-blur-xl p-6 neon-purple">
+              <div className="flex flex-col h-[650px] rounded-3xl border border-line/20 bg-panel/60 backdrop-blur-xl p-6 neon-purple">
                 <h2 className="text-2xl font-bold bg-gradient-to-r from-neon-cyan to-neon-pink bg-clip-text text-transparent mb-6">
                   Параметры поездки
                 </h2>
