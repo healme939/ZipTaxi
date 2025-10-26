@@ -20,7 +20,10 @@ export default function SearchButton() {
     setOrderError,
     setSearchingDriver,
     isSearchingDriver,
-    setShowRideInfo
+    setShowRideInfo,
+    distance,
+    duration,
+    price
   } = useRideStore();
 
   async function onClick() {
@@ -83,7 +86,7 @@ export default function SearchButton() {
     }
   }
 
-  const disabled = !fromPoint || !toPoint || loading;
+  const disabled = !fromPoint || !toPoint || loading || !distance || !duration || !price;
 
   return (
     <button
@@ -97,6 +100,7 @@ export default function SearchButton() {
         <span className="relative z-10">
           {loading ? "Создаем заказ..." : 
            isSearchingDriver ? "Ищем водителя..." : 
+           !distance || !duration || !price ? "Выберите адреса" :
            "Найти поездку"}
         </span>
       </div>

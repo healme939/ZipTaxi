@@ -86,7 +86,7 @@ export default function Page() {
               </div>
 
               {/* Параметры справа */}
-              <div className="flex flex-col h-[600px] rounded-3xl border border-line/20 bg-panel/60 backdrop-blur-xl p-6 neon-purple">
+              <div className="flex flex-col h-[700px] rounded-3xl border border-line/20 bg-panel/60 backdrop-blur-xl p-6 neon-purple">
                 <h2 className="text-2xl font-bold bg-gradient-to-r from-neon-cyan to-neon-pink bg-clip-text text-transparent mb-6">
                   Параметры поездки
                 </h2>
@@ -109,20 +109,17 @@ export default function Page() {
                       {/* Куда */}
                       <AddressField kind="to" label="Куда" />
 
-                      {/* Показываем либо тип заказа, либо информацию о поездке */}
-                      {(distance && duration && price) ? (
-                        /* Информация о поездке - показываем когда есть данные о маршруте */
-                        <RideInfo />
-                      ) : (
-                        <>
-                          {/* Выбор типа заказа - показываем когда нет данных о маршруте */}
-                          <div>
-                            <RideTypeSelector 
-                              compact={true} 
-                              onOpenSettings={() => setIsSettingsModalOpen(true)}
-                            />
-                          </div>
-                        </>
+                      {/* Показываем информацию о поездке изначально */}
+                      <RideInfo />
+                      
+                      {/* Показываем тип заказа только когда нет данных о маршруте */}
+                      {!(distance && duration && price) && (
+                        <div>
+                          <RideTypeSelector 
+                            compact={true} 
+                            onOpenSettings={() => setIsSettingsModalOpen(true)}
+                          />
+                        </div>
                       )}
                     </>
                   )}
