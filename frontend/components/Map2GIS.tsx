@@ -321,9 +321,11 @@ export default function Map2GIS() {
                   <div className="flex gap-2 mt-3">
                     <button
                       onClick={() => {
-                        // Сохраняем settlement (название населенного пункта) для selectedCity в AddressField
-                        const addressToSave = selectedAddress.settlement || selectedAddress.full_address_name || selectedAddress.title;
-                        console.log("✅ Пользователь подтвердил адрес:", addressToSave);
+                        console.log("✅ Пользователь подтвердил адрес");
+                        
+                        // В поле ввода сохраняем full_address_name
+                        const addressToSave = selectedAddress.full_address_name || selectedAddress.title;
+                        console.log("📝 Адрес для поля ввода:", addressToSave);
                         console.log("🏘️ Settlement:", selectedAddress.settlement);
                         
                         // Устанавливаем settlement в fromLabel для инициализации selectedCity в AddressField
