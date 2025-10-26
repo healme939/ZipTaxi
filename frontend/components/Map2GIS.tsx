@@ -118,11 +118,16 @@ export default function Map2GIS() {
 
   // Автоматически запрашиваем геолокацию после создания карты
   useEffect(() => {
-    if (mapRef.current && !locationRequestedRef.current && !isMobile) {
-      locationRequestedRef.current = true;
-      getUserLocation();
-    }
-  }, [mapRef.current, isMobile]);
+    // Ждем немного, чтобы карта успела инициализироваться
+    const timer = setTimeout(() => {
+      if (mapRef.current && !locationRequestedRef.current && !isMobile) {
+        locationRequestedRef.current = true;
+        getUserLocation();
+      }
+    }, 100);
+
+    return () => clearTimeout(timer);
+  }, [isMobile]);
 
   // Экспортируем функции через window
   useEffect(() => {
