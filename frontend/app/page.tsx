@@ -141,7 +141,9 @@ export default function Page() {
                   )}
 
                   {/* Информация о поездке - прямо над кнопкой */}
-                  <RideInfo />
+                  <div className="mb-2">
+                    <RideInfo />
+                  </div>
 
                   {/* Кнопка поиска — в самом низу */}
                   <div className="mt-auto">
