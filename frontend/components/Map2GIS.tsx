@@ -2,6 +2,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { useRideStore } from "@/store/useRideStore";
+import { reverseGeocode } from "@/lib/dgis";
 
 // Типизация для 2GIS MapGL
 declare global {
@@ -13,13 +14,15 @@ declare global {
 /** Простая карта 2GIS - точно как в рабочем проекте */
 export default function Map2GIS() {
   const ref = useRef<HTMLDivElement>(null);
-  const { fromPoint } = useRideStore();
+  const { fromPoint, setFrom } = useRideStore();
   const mapRef = useRef<any>(null);
   const markerRef = useRef<any>(null);
   const circleRef = useRef<any>(null);
+  const centerMarkerRef = useRef<any>(null);
   const [userLocation, setUserLocation] = useState<{lon: number, lat: number, accuracy?: number} | null>(null);
   const [geolocationError, setGeolocationError] = useState(false);
   const locationRequestedRef = useRef(false);
+  const [isMapMoving, setIsMapMoving] = useState(false);
 
   // Определяем мобильное устройство (избегаем hydration ошибок)
   const [isMobile, setIsMobile] = useState(false);
@@ -157,10 +160,62 @@ export default function Map2GIS() {
       zoom: 12,
     });
     
+    // Добавляем центральный маркер для обратного геокодирования
+    const updateCenterMarker = async () => {
+      if (!mapRef.current) return;
+      
+      const [lon, lat] = mapRef.current.getCenter();
+      
+      // Создаем или обновляем центральный маркер
+      if (!centerMarkerRef.current) {
+        centerMarkerRef.current = new window.mapgl.Marker(mapRef.current, { 
+          coordinates: [lon, lat],
+          icon: `<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32"><circle cx="16" cy="16" r="8" fill="#1e90ff" stroke="#fff" stroke-width="2"/></svg>`
+        });
+      } else {
+        centerMarkerRef.current.setCoordinates([lon, lat]);
+      }
+      
+      // Получаем адрес через обратное геокодирование
+      try {
+        const result = await reverseGeocode(lat, lon);
+        if (result && result.point) {
+          // Обновляем адрес в store (только если пользователь двигал карту)
+          if (isMapMoving) {
+            setFrom(result.title, result.point);
+          }
+        }
+      } catch (error) {
+        console.debug("Reverse geocoding error:", error);
+      }
+    };
+    
+    // Debounce для обратного геокодирования
+    let debounceTimer: NodeJS.Timeout;
+    const handleMapMoveEnd = () => {
+      clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(() => {
+        setIsMapMoving(false);
+        updateCenterMarker();
+      }, 500);
+    };
+    
+    // Слушаем события карты
+    mapRef.current.on('movestart', () => {
+      setIsMapMoving(true);
+    });
+    
+    mapRef.current.on('moveend', handleMapMoveEnd);
+    
+    // Инициализируем центральный маркер
+    updateCenterMarker();
+    
     return () => {
       markerRef.current?.destroy?.();
       circleRef.current?.destroy?.();
+      centerMarkerRef.current?.destroy?.();
       mapRef.current?.destroy?.();
+      clearTimeout(debounceTimer);
     };
   }, []);
 

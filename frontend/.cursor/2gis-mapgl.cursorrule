@@ -1,0 +1,24 @@
+# name: 2GIS MapGL — обязательный контекст
+# scope: repo
+# files: src/**/*, app/**/*, pages/**/*, **/*.ts, **/*.tsx, **/*.js
+
+When the user asks for anything related to 2GIS or MapGL (maps, markers, geometries, sources, styles, events, plugins, clustering, 3D, on-prem):
+
+1) First, consult our local cheatsheet at docs/2gis-mapgl-cheatsheet.md.
+2) Then, consult official docs pages (English):
+   - MapGL Overview/Features: https://docs-new.2gis.com/en/mapgl/overview/features
+   - API Reference (classes): https://docs-new.2gis.com/en/mapgl/reference/class
+   - Markers: https://docs-new.2gis.com/en/mapgl/objects/markers
+   - Examples hub: https://docs.2gis.com/en/mapgl/map/usage/examples and https://2gis.github.io/mapgl-examples/
+   - Versioning/loader: https://docs.urbi.ae/en/mapgl/releases
+   - API Keys (Platform Manager): https://docs-new.2gis.com/en/platform-manager/subscription/keys
+3) Prefer code that:
+   - Uses a pinned MapGL major version for CDN or @2gis/mapgl (npm) for bundlers.
+   - Accepts API key via ENV and never hardcodes it.
+   - Wraps map initialization in an idempotent hook/component for React (cleanup on unmount).
+   - Attaches event listeners via .on(...) and unsubscribes on cleanup.
+   - Keeps markers/data in state or a store; batch updates when possible.
+4) Before returning code, verify API class/option names against the docs above and include minimal runnable snippet.
+5) If the user mentions on-prem, include links to on-prem install and keys service docs and warn about infra prerequisites.
+
+Always cite the doc section (URL) you used in code comments.

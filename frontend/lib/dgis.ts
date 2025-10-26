@@ -58,6 +58,52 @@ export async function getRoute(a: { lon: number; lat: number }, b: { lon: number
   routeCache.set(k, out); return out;
 }
 
+/* ==== Reverse Geocoding (GET) ==== */
+export async function reverseGeocode(lat: number, lon: number) {
+  const url = new URL("https://catalog.api.2gis.com/3.0/items/geocode");
+  url.searchParams.set("lat", lat.toString());
+  url.searchParams.set("lon", lon.toString());
+  url.searchParams.set("type", "building");
+  url.searchParams.set("fields", "items.address,items.adm_div,items.point,items.full_address_name");
+  url.searchParams.set("page_size", "1");
+  url.searchParams.set("key", KEY);
+
+  console.log("🔍 Отправляем запрос к Geocoder API:", url.toString());
+  const res = await fetch(url.toString());
+  console.log("🔍 Ответ от Geocoder API:", res.status, res.statusText);
+  
+  if (!res.ok) {
+    const errorText = await res.text();
+    console.error("Geocoder API Error:", {
+      status: res.status,
+      statusText: res.statusText,
+      url: url.toString(),
+      errorText: errorText
+    });
+    
+    if (res.status === 429) {
+      throw new Error("Превышен лимит запросов к 2GIS API (429). Попробуйте позже.");
+    }
+    throw new Error(`Ошибка Geocoder API: ${res.status}`);
+  }
+  
+  const response = await res.json();
+  console.log("Geocoder response:", response);
+  const items = response?.result?.items ?? [];
+  
+  if (items.length === 0) return null;
+  
+  const item = items[0];
+  return {
+    title: item.name || item.full_address_name || "",
+    addr: item.full_address_name || item.address || "",
+    type: item.type,
+    point: item.point ? ("lon" in item.point ? item.point : { lon: item.point[0], lat: item.point[1] }) : undefined,
+    city: item.adm_div?.find?.((d: any) => d.type === "city")?.name || "",
+    region: item.adm_div?.find?.((d: any) => d.type === "region" || d.type === "area")?.name || "",
+  };
+}
+
 /* ==== Suggests (GET) ==== */
 export async function suggest(q: string, ref: { lon: number; lat: number }) {
         // Fallback отключен для продакшн
