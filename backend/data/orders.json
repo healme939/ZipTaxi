@@ -362,5 +362,39 @@
     "id": "11",
     "createdAt": "2025-10-26T07:32:27.671Z",
     "updatedAt": "2025-10-26T07:32:33.080Z"
+  },
+  {
+    "userId": "user-1",
+    "driverId": null,
+    "fromAddress": "Инской, Парковая улица, 4",
+    "fromPoint": {
+      "lat": 54.432204
+    },
+    "toAddress": "Белово, Юбилейная улица, 2",
+    "toPoint": {
+      "lat": 54.412013
+    },
+    "distance": 11651,
+    "duration": 1009,
+    "price": 355,
+    "status": "CANCELLED",
+    "orderType": "PASSENGER",
+    "settings": {
+      "type": "passenger",
+      "passenger": {
+        "comfort": "economy",
+        "hasLuggage": false,
+        "luggageSize": "small",
+        "needChildSeat": false,
+        "needWheelchairAccess": false
+      }
+    },
+    "comment": "",
+    "acceptedAt": null,
+    "startedAt": null,
+    "completedAt": null,
+    "id": "12",
+    "createdAt": "2025-10-26T07:34:02.849Z",
+    "updatedAt": "2025-10-26T07:34:08.990Z"
   }
 ]

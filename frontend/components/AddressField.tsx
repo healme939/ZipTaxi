@@ -55,6 +55,19 @@ export default function AddressField({ kind, label, onFocus, compact = false, sh
     }
   }, []);
 
+  // Синхронизация поля ввода с store
+  useEffect(() => {
+    const currentLabel = kind === "from" ? fromLabel : toLabel;
+    console.log(`🔍 AddressField ${kind}: синхронизация с store`, { currentLabel, q });
+    
+    // Если в store есть адрес, но поле ввода пустое - синхронизируем
+    if (currentLabel && !q.trim()) {
+      console.log(`🔍 AddressField ${kind}: устанавливаем q = currentLabel`);
+      setQ(currentLabel);
+      setSelectedValue(currentLabel);
+    }
+  }, [fromLabel, toLabel, kind]);
+
   // Сброс состояний при смене адресов местами
   useEffect(() => {
     const currentLabel = kind === "from" ? fromLabel : toLabel;
