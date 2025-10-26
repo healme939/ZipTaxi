@@ -22,7 +22,7 @@ export default function Map2GIS() {
   const [geolocationError, setGeolocationError] = useState(false);
   const locationRequestedRef = useRef(false);
   const [isMapMoving, setIsMapMoving] = useState(false);
-  const [selectedAddress, setSelectedAddress] = useState<{title: string, city?: string, point?: {lon: number, lat: number}} | null>(null);
+  const [selectedAddress, setSelectedAddress] = useState<{title: string, city?: string, full_address_name?: string, purpose_name?: string, point?: {lon: number, lat: number}} | null>(null);
   const confirmMarkerRef = useRef<HTMLDivElement>(null);
 
   // Определяем мобильное устройство (избегаем hydration ошибок)
@@ -212,10 +212,16 @@ export default function Map2GIS() {
             console.log("✅ Адрес получен:", result.title);
             console.log("🌍 Город из геокодирования:", result.city);
             
-            // Сохраняем адрес для подтверждения
+            // Сохраняем адрес для подтверждения с full_address_name и purpose_name
             const fullLabel = result.city ? `${result.title}, ${result.city}` : result.title;
             console.log("🗺️ Режим выбора на карте - сохраняем адрес для подтверждения");
-            setSelectedAddress({ title: fullLabel, city: result.city, point: result.point });
+            setSelectedAddress({ 
+              title: fullLabel, 
+              city: result.city, 
+              full_address_name: result.full_address_name,
+              purpose_name: result.purpose_name,
+              point: result.point 
+            });
           }
         } catch (error) {
           console.debug("Reverse geocoding error:", error);
@@ -304,16 +310,22 @@ export default function Map2GIS() {
                     Это то место?
                   </div>
                   <div className="text-xs text-gray-600 truncate">
-                    {selectedAddress.title}
+                    {selectedAddress.purpose_name || selectedAddress.title}
                   </div>
+                  {selectedAddress.full_address_name && (
+                    <div className="text-xs text-gray-500 truncate mt-1">
+                      {selectedAddress.full_address_name}
+                    </div>
+                  )}
                   <div className="flex gap-2 mt-3">
                     <button
                       onClick={() => {
-                        console.log("✅ Пользователь подтвердил адрес:", selectedAddress.title);
+                        const addressToSave = selectedAddress.full_address_name || selectedAddress.title;
+                        console.log("✅ Пользователь подтвердил адрес:", addressToSave);
                         if (selectingFor === "from") {
-                          setFrom(selectedAddress.title, selectedAddress.point);
+                          setFrom(addressToSave, selectedAddress.point);
                         } else if (selectingFor === "to") {
-                          setTo(selectedAddress.title, selectedAddress.point);
+                          setTo(addressToSave, selectedAddress.point);
                         }
                         setSelectedAddress(null);
                         stopSelectingOnMap();

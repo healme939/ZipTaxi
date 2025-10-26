@@ -97,6 +97,8 @@ export async function reverseGeocode(lat: number, lon: number) {
   const result = {
     title: item.name || item.full_address_name || "",
     addr: item.full_address_name || item.address || "",
+    full_address_name: item.full_address_name || "",
+    purpose_name: item.purpose_name || "",
     type: item.type,
     point: item.point ? ("lon" in item.point ? item.point : { lon: item.point[0], lat: item.point[1] }) : undefined,
     city: item.adm_div?.find?.((d: any) => d.type === "city")?.name || "",
