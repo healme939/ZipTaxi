@@ -74,11 +74,11 @@ export default function Map2GIS() {
     } else if (radiusMeters < 50000) {
       zoom = 8;
     } else if (radiusMeters < 100000) {
-      zoom = 7;
+      zoom = 9;
     } else if (radiusMeters < 200000) {
-      zoom = 6;
+      zoom = 8;
     } else {
-      zoom = 5;
+      zoom = 7;
     }
     
     // Устанавливаем зум
