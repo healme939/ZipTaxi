@@ -94,7 +94,7 @@ export async function reverseGeocode(lat: number, lon: number) {
   if (items.length === 0) return null;
   
   const item = items[0];
-  return {
+  const result = {
     title: item.name || item.full_address_name || "",
     addr: item.full_address_name || item.address || "",
     type: item.type,
@@ -102,6 +102,10 @@ export async function reverseGeocode(lat: number, lon: number) {
     city: item.adm_div?.find?.((d: any) => d.type === "city")?.name || "",
     region: item.adm_div?.find?.((d: any) => d.type === "region" || d.type === "area")?.name || "",
   };
+  
+  console.log("📍 Результат reverseGeocode:", result.title, "в точке", result.point);
+  
+  return result;
 }
 
 /* ==== Suggests (GET) ==== */

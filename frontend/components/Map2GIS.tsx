@@ -178,6 +178,8 @@ export default function Map2GIS() {
     // Debounce для обратного геокодирования - ждем 2 секунды после остановки
     let debounceTimer: NodeJS.Timeout;
     const handleMapMoveEnd = () => {
+      console.log("📍 moveend событие - карта остановилась");
+      
       // Отменяем предыдущий таймер
       clearTimeout(debounceTimer);
       
@@ -194,6 +196,7 @@ export default function Map2GIS() {
           const result = await reverseGeocode(lat, lon);
           if (result && result.point) {
             console.log("✅ Адрес получен:", result.title);
+            console.log("📝 Обновляем адрес в store через setFrom");
             // Обновляем адрес в store
             setFrom(result.title, result.point);
           }
