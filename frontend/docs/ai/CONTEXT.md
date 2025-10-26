@@ -8,8 +8,8 @@
 
 ## Структура компонентов
 
-### Основные компоненты (14)
-- **UI элементы**: Brand, SwapButton, SearchButton, SettingsButton
+### Основные компоненты (15)
+- **UI элементы**: Brand, SwapButton, SearchButton, CancelButton, SettingsButton
 - **Формы**: AddressField, RideTypeSelector, SettingsModal
 - **Настройки**: RideSettings, PassengerSettings, DeliverySettings
 - **Отображение**: RideInfo, PriceBreakdown, Map2GIS, MobilePages
@@ -22,9 +22,9 @@
 ## Управление состоянием
 
 ### useRideStore
-- **Состояние**: маршрут, тарифы, настройки поездки
-- **Используется**: 12 компонентов
-- **Ключевые поля**: fromPoint, toPoint, rideType, rideSettings
+- **Состояние**: маршрут, тарифы, настройки поездки, статус заказа
+- **Используется**: 13 компонентов
+- **Ключевые поля**: fromPoint, toPoint, rideType, rideSettings, currentOrder, isSearchingDriver
 
 ### useOrdersStore  
 - **Состояние**: заказы, зоны, водители, GPS
@@ -67,6 +67,7 @@
 - MobilePages → все основные компоненты
 - OrderCard → types/orders + geo utils
 - SearchButton → useRideStore + dgis + api (создание заказов)
+- CancelButton → useRideStore + api (отмена заказов)
 - API клиент → все backend операции
 - Главная страница → useRideStore (отображение статуса заказа)
 

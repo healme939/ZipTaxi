@@ -13,6 +13,14 @@
       "docRefs": []
     },
     {
+      "path": "components/CancelButton.tsx",
+      "exports": ["default"],
+      "uses": ["@/store/useRideStore", "@/lib/api"],
+      "docRefs": [],
+      "status": "new",
+      "note": "Новый компонент для отмены заказа. Красная кнопка с иконкой X, отменяет текущий заказ через API, сохраняет адреса в store."
+    },
+    {
       "path": "components/DeliverySettings.tsx",
       "exports": ["default"],
       "uses": ["@/types/ride", "@/store/useRideStore"],
@@ -144,9 +152,9 @@
     },
     {
       "path": "store/useRideStore.ts",
-      "stateKeys": ["fromPoint", "toPoint", "fromLabel", "toLabel", "tariff", "surge", "distance", "duration", "price", "loading", "rideType", "rideSettings", "currentOrder", "orderError"],
-      "actions": ["setFrom", "setTo", "clearFrom", "clearTo", "setTariff", "setCalc", "setLoading", "swap", "setRideType", "updatePassengerSettings", "resetRideSettings", "setCurrentOrder", "setOrderError", "clearOrder"],
-      "usedBy": ["components/AddressField.tsx", "components/DeliverySettings.tsx", "components/RideInfo.tsx", "components/Map2GIS.tsx", "components/MobilePages.tsx", "components/PassengerSettings.tsx", "components/PriceBreakdown.tsx", "components/RideSettings.tsx", "components/RideTypeSelector.tsx", "components/SearchButton.tsx", "components/SettingsButton.tsx", "components/SettingsModal.tsx", "components/SwapButton.tsx"]
+      "stateKeys": ["fromPoint", "toPoint", "fromLabel", "toLabel", "tariff", "surge", "distance", "duration", "price", "loading", "rideType", "rideSettings", "currentOrder", "orderError", "isSearchingDriver", "showRideInfo"],
+      "actions": ["setFrom", "setTo", "clearFrom", "clearTo", "setTariff", "setCalc", "setLoading", "swap", "setRideType", "updatePassengerSettings", "resetRideSettings", "setCurrentOrder", "setOrderError", "clearOrder", "setSearchingDriver", "setShowRideInfo"],
+      "usedBy": ["components/AddressField.tsx", "components/CancelButton.tsx", "components/DeliverySettings.tsx", "components/RideInfo.tsx", "components/Map2GIS.tsx", "components/MobilePages.tsx", "components/PassengerSettings.tsx", "components/PriceBreakdown.tsx", "components/RideSettings.tsx", "components/RideTypeSelector.tsx", "components/SearchButton.tsx", "components/SettingsButton.tsx", "components/SettingsModal.tsx", "components/SwapButton.tsx"]
     }
   ],
   "api": [
@@ -204,7 +212,7 @@
     {
       "path": "app/page.tsx",
       "exports": ["default"],
-      "uses": ["@/components/Map2GIS", "@/components/AddressField", "@/components/RideInfo", "@/components/SearchButton", "@/components/SwapButton", "@/components/Brand", "@/components/MobilePages", "@/components/RideTypeSelector", "@/components/SettingsModal", "@/components/PriceBreakdown", "@/store/useRideStore"],
+      "uses": ["@/components/Map2GIS", "@/components/AddressField", "@/components/RideInfo", "@/components/SearchButton", "@/components/CancelButton", "@/components/SwapButton", "@/components/Brand", "@/components/MobilePages", "@/components/RideTypeSelector", "@/components/SettingsModal", "@/components/PriceBreakdown", "@/store/useRideStore"],
       "docRefs": [],
       "status": "updated",
       "note": "Главная страница с формой создания заказа. Добавлено отображение статуса создания заказа и ошибок."
@@ -217,7 +225,7 @@
     },
     {
       "path": "lib/api.ts",
-      "usedBy": ["hooks/useOrders.ts", "components/MobilePages.tsx"]
+      "usedBy": ["hooks/useOrders.ts", "components/CancelButton.tsx", "components/MobilePages.tsx"]
     },
     {
       "path": "lib/dgis.ts",
