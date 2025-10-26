@@ -207,7 +207,7 @@
     "distance": 11488,
     "duration": 1021,
     "price": 353,
-    "status": "PENDING",
+    "status": "CANCELLED",
     "orderType": "PASSENGER",
     "settings": {
       "type": "passenger",
@@ -225,6 +225,74 @@
     "completedAt": null,
     "id": "7",
     "createdAt": "2025-10-26T07:11:39.159Z",
-    "updatedAt": "2025-10-26T07:11:39.159Z"
+    "updatedAt": "2025-10-26T07:17:37.821Z"
+  },
+  {
+    "userId": "user-1",
+    "driverId": null,
+    "fromAddress": "Инской, улица Дунаевского, 1а",
+    "fromPoint": {
+      "lat": 54.42859
+    },
+    "toAddress": "Белово, Юбилейная улица, 2",
+    "toPoint": {
+      "lat": 54.412013
+    },
+    "distance": 11488,
+    "duration": 1022,
+    "price": 353,
+    "status": "CANCELLED",
+    "orderType": "PASSENGER",
+    "settings": {
+      "type": "passenger",
+      "passenger": {
+        "comfort": "economy",
+        "hasLuggage": false,
+        "luggageSize": "small",
+        "needChildSeat": false,
+        "needWheelchairAccess": false
+      }
+    },
+    "comment": "",
+    "acceptedAt": null,
+    "startedAt": null,
+    "completedAt": null,
+    "id": "8",
+    "createdAt": "2025-10-26T07:20:13.986Z",
+    "updatedAt": "2025-10-26T07:21:02.430Z"
+  },
+  {
+    "userId": "user-1",
+    "driverId": null,
+    "fromAddress": "Инской, улица Дунаевского, 1а",
+    "fromPoint": {
+      "lat": 54.42859
+    },
+    "toAddress": "пгт Инской, Ильича, 47",
+    "toPoint": {
+      "lat": 54.427306
+    },
+    "distance": 1830,
+    "duration": 224,
+    "price": 136,
+    "status": "CANCELLED",
+    "orderType": "PASSENGER",
+    "settings": {
+      "type": "passenger",
+      "passenger": {
+        "comfort": "economy",
+        "hasLuggage": false,
+        "luggageSize": "small",
+        "needChildSeat": false,
+        "needWheelchairAccess": false
+      }
+    },
+    "comment": "",
+    "acceptedAt": null,
+    "startedAt": null,
+    "completedAt": null,
+    "id": "9",
+    "createdAt": "2025-10-26T07:26:17.626Z",
+    "updatedAt": "2025-10-26T07:28:03.570Z"
   }
 ]

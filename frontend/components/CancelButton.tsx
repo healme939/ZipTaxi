@@ -29,7 +29,7 @@ export default function CancelButton() {
       
       console.log('✅ Заказ отменен:', result.data);
       
-      // Сбрасываем состояние
+      // Сбрасываем только состояние заказа, адреса сохраняем
       setCurrentOrder(null);
       setSearchingDriver(false);
       
@@ -68,7 +68,7 @@ export default function CancelButton() {
           />
         </svg>
         <span className="relative z-10">
-          {loading ? "Отменяем..." : "Отменить заказ"}
+          {loading ? "Отменяем..." : "Отменить поиск"}
         </span>
       </div>
       <div className="absolute inset-0 rounded-2xl bg-gradient-to-r from-red-500/20 via-red-600/20 to-red-700/20 opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
