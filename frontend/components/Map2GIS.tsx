@@ -283,8 +283,8 @@ export default function Map2GIS() {
       {/* Красный pin-маркер для выбора адреса - показываем только в режиме выбора на карте */}
       {isSelectingOnMap && (
         <>
-          {/* Красный pin-маркер */}
-          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-20 pointer-events-none">
+          {/* Красный pin-маркер - острие маркера указывает на центр карты */}
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 z-20 pointer-events-none" style={{ marginTop: '24px' }}>
             <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" className="drop-shadow-lg">
               <path fill="#ef4444" d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
             </svg>
