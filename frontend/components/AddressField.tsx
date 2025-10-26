@@ -60,13 +60,13 @@ export default function AddressField({ kind, label, onFocus, compact = false, sh
     const currentLabel = kind === "from" ? fromLabel : toLabel;
     console.log(`🔍 AddressField ${kind}: синхронизация с store`, { currentLabel, q });
     
-    // Если в store есть адрес, но поле ввода пустое - синхронизируем
-    if (currentLabel && !q.trim()) {
-      console.log(`🔍 AddressField ${kind}: устанавливаем q = currentLabel`);
+    // Если в store есть адрес и он отличается от q - синхронизируем
+    if (currentLabel && q !== currentLabel) {
+      console.log(`🔍 AddressField ${kind}: обновляем q с '${q}' на '${currentLabel}'`);
       setQ(currentLabel);
       setSelectedValue(currentLabel);
     }
-  }, [fromLabel, toLabel, kind]);
+  }, [fromLabel, toLabel, kind, q]);
 
   // Сброс состояний при смене адресов местами - УДАЛЕН
   // Эта логика мешала обновлению адреса при движении карты
