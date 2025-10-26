@@ -7,18 +7,9 @@ export default function RideInfo() {
 
   console.log("🔍 RideInfo: рендеринг с данными:", { distance, duration, price });
 
-  // Показываем заглушку если нет данных о маршруте
+  // Не показываем компонент если нет данных о маршруте
   if (!distance || !duration || !price) {
-    return (
-      <div className="rounded-2xl border border-line/20 bg-panel/40 backdrop-blur-sm p-4 space-y-3">
-        <div className="flex justify-center items-center py-8">
-          <div className="text-center">
-            <div className="text-muted mb-2">Нет данных о маршруте</div>
-            <div className="text-xs text-muted">Выберите адреса для расчета</div>
-          </div>
-        </div>
-      </div>
-    );
+    return null;
   }
 
   const handleEdit = () => {
