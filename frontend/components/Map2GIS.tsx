@@ -51,7 +51,7 @@ export default function Map2GIS() {
     // Рассчитываем оптимальный зум на основе радиуса
     // Чем больше радиус, тем меньший зум нужен
     let zoom: number;
-    if (radiusMeters < 20) {
+    if (radiusMeters <= 20) {
       zoom = 18;
     } else if (radiusMeters < 50) {
       zoom = 17;
@@ -67,8 +67,18 @@ export default function Map2GIS() {
       zoom = 12;
     } else if (radiusMeters < 5000) {
       zoom = 11;
-    } else {
+    } else if (radiusMeters < 10000) {
       zoom = 10;
+    } else if (radiusMeters < 20000) {
+      zoom = 9;
+    } else if (radiusMeters < 50000) {
+      zoom = 8;
+    } else if (radiusMeters < 100000) {
+      zoom = 7;
+    } else if (radiusMeters < 200000) {
+      zoom = 6;
+    } else {
+      zoom = 5;
     }
     
     // Устанавливаем зум
