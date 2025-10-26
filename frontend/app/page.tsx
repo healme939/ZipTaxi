@@ -10,18 +10,19 @@ import MobilePages from "@/components/MobilePages";
 import RideTypeSelector from "@/components/RideTypeSelector";
 import SettingsModal from "@/components/SettingsModal";
 import RideInfo from "@/components/RideInfo";
+import CancelButton from "@/components/CancelButton";
 import { useRideStore } from "@/store/useRideStore";
 import { getRoute, calcPrice } from "@/lib/dgis";
 
 export default function Page() {
   const [isSettingsModalOpen, setIsSettingsModalOpen] = useState(false);
-  const { 
-    currentOrder, 
-    orderError, 
-    isSearchingDriver, 
-    showRideInfo, 
-    distance, 
-    duration, 
+  const {
+    currentOrder,
+    orderError,
+    isSearchingDriver,
+    showRideInfo,
+    distance,
+    duration,
     price,
     fromPoint,
     toPoint,
@@ -35,7 +36,7 @@ export default function Page() {
   useEffect(() => {
     const calculateRoute = async () => {
       if (!fromPoint || !toPoint || distance) return; // Не пересчитываем если уже есть данные
-      
+
       try {
         setLoading(true);
         const { d, t } = await getRoute(fromPoint, toPoint);
@@ -70,7 +71,7 @@ export default function Page() {
       <main>
         {/* Мобильная версия: двухстраничный интерфейс */}
         <div className="block lg:hidden">
-          <MobilePages 
+          <MobilePages
             isSettingsModalOpen={isSettingsModalOpen}
             setIsSettingsModalOpen={setIsSettingsModalOpen}
           />
@@ -87,12 +88,15 @@ export default function Page() {
 
               {/* Параметры справа */}
               <div className="flex flex-col h-[750px] rounded-3xl border border-line/20 bg-panel/60 backdrop-blur-xl p-6 neon-purple">
-                <h2 className="text-2xl font-bold bg-gradient-to-r from-neon-cyan to-neon-pink bg-clip-text text-transparent mb-6">
-                  Параметры поездки
-                </h2>
+
+                {!isSearchingDriver &&
+                  <h2 className="text-2xl font-bold bg-gradient-to-r from-neon-cyan to-neon-pink bg-clip-text text-transparent mb-6">
+                    Параметры поездки
+                  </h2>
+                }
 
                 {/* Основное содержимое с фиксированной высотой */}
-                <div className="flex-1 flex flex-col gap-4 min-h-0">
+                <div className="flex-1 flex flex-col min-h-0">
                   {/* Показываем форму только если не ищем водителя */}
                   {!isSearchingDriver && (
                     <>
@@ -100,7 +104,7 @@ export default function Page() {
                       <AddressField kind="from" label="Откуда" />
 
                       {/* Кнопка «поменять местами» */}
-                      <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 -my-1">
+                      <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 -my-1 mt-6">
                         <span className="h-px bg-gradient-to-r from-transparent via-neon-cyan/30 to-transparent" />
                         <SwapButton />
                         <span className="h-px bg-gradient-to-r from-transparent via-neon-pink/30 to-transparent" />
@@ -110,9 +114,9 @@ export default function Page() {
                       <AddressField kind="to" label="Куда" />
 
                       {/* Типы заказа - всегда показываем */}
-                      <div>
-                        <RideTypeSelector 
-                          compact={true} 
+                      <div className="mt-8">
+                        <RideTypeSelector
+                          compact={true}
                           onOpenSettings={() => setIsSettingsModalOpen(true)}
                         />
                       </div>
@@ -130,46 +134,33 @@ export default function Page() {
                           Пожалуйста, подождите
                         </div>
                       </div>
-                      
+
                       {/* Анимация загрузки */}
                       <div className="flex space-x-2">
                         <div className="w-3 h-3 bg-neon-cyan rounded-full animate-bounce"></div>
-                        <div className="w-3 h-3 bg-neon-purple rounded-full animate-bounce" style={{animationDelay: '0.1s'}}></div>
-                        <div className="w-3 h-3 bg-neon-pink rounded-full animate-bounce" style={{animationDelay: '0.2s'}}></div>
+                        <div className="w-3 h-3 bg-neon-purple rounded-full animate-bounce" style={{ animationDelay: '0.1s' }}></div>
+                        <div className="w-3 h-3 bg-neon-pink rounded-full animate-bounce" style={{ animationDelay: '0.2s' }}></div>
                       </div>
                     </div>
                   )}
 
                   {/* Информация о поездке - прямо над кнопкой */}
-                  <div className="mb-2">
-                    <RideInfo />
-                  </div>
+                  <div className="mt-auto ">
+                    <div className="mb-6">
+                      <RideInfo />
+                    </div>
 
-                  {/* Кнопка поиска — в самом низу */}
-                  <div className="mt-auto">
-                    <SearchButton />
+
+                     {/* Кнопка поиска — в самом низу */}
+                     {isSearchingDriver ? (
+                       <CancelButton />
+                     ) : (
+                       <SearchButton />
+                     )}
                   </div>
                 </div>
-                
+
                 {/* Статус заказа - фиксированная область внизу */}
-                <div className="mt-4 space-y-2">
-                  {currentOrder && (
-                    <div className="p-4 bg-green-500/20 border border-green-500/30 rounded-lg">
-                      <div className="text-green-400 font-medium">✅ Заказ создан!</div>
-                      <div className="text-sm text-green-300 mt-1">
-                        ID: {currentOrder.id} | Статус: {currentOrder.status}
-                      </div>
-                    </div>
-                  )}
-                  
-                  {/* Ошибка создания заказа */}
-                  {orderError && (
-                    <div className="p-4 bg-red-500/20 border border-red-500/30 rounded-lg">
-                      <div className="text-red-400 font-medium">❌ Ошибка создания заказа</div>
-                      <div className="text-sm text-red-300 mt-1">{orderError}</div>
-                    </div>
-                  )}
-                </div>
               </div>
             </div>
           </div>
@@ -183,9 +174,9 @@ export default function Page() {
       </footer>
 
       {/* Модальное окно настроек */}
-      <SettingsModal 
-        isOpen={isSettingsModalOpen} 
-        onClose={() => setIsSettingsModalOpen(false)} 
+      <SettingsModal
+        isOpen={isSettingsModalOpen}
+        onClose={() => setIsSettingsModalOpen(false)}
       />
     </>
   );
