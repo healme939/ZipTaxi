@@ -160,55 +160,72 @@ export default function Map2GIS() {
       zoom: 12,
     });
     
-    // Добавляем центральный маркер для обратного геокодирования
-    const updateCenterMarker = async () => {
+    // Добавляем центральный красный маркер для обратного геокодирования
+    const updateCenterMarker = () => {
       if (!mapRef.current) return;
       
       const [lon, lat] = mapRef.current.getCenter();
       
-      // Создаем или обновляем центральный маркер
+      // Создаем или обновляем красный центральный маркер
       if (!centerMarkerRef.current) {
         centerMarkerRef.current = new window.mapgl.Marker(mapRef.current, { 
           coordinates: [lon, lat],
-          icon: `<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32"><circle cx="16" cy="16" r="8" fill="#1e90ff" stroke="#fff" stroke-width="2"/></svg>`
+          icon: `<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32"><circle cx="16" cy="16" r="8" fill="#ef4444" stroke="#fff" stroke-width="2"/></svg>`
         });
       } else {
         centerMarkerRef.current.setCoordinates([lon, lat]);
       }
-      
-      // Получаем адрес через обратное геокодирование
-      try {
-        const result = await reverseGeocode(lat, lon);
-        if (result && result.point) {
-          // Обновляем адрес в store (только если пользователь двигал карту)
-          if (isMapMoving) {
-            setFrom(result.title, result.point);
-          }
-        }
-      } catch (error) {
-        console.debug("Reverse geocoding error:", error);
-      }
     };
     
-    // Debounce для обратного геокодирования
+    // Debounce для обратного геокодирования - ждем 2 секунды после остановки
     let debounceTimer: NodeJS.Timeout;
     const handleMapMoveEnd = () => {
+      // Обновляем позицию маркера сразу
+      updateCenterMarker();
+      
+      // Отменяем предыдущий таймер
       clearTimeout(debounceTimer);
-      debounceTimer = setTimeout(() => {
-        setIsMapMoving(false);
-        updateCenterMarker();
-      }, 500);
+      
+      // Устанавливаем новый таймер на 2 секунды для геокодирования
+      debounceTimer = setTimeout(async () => {
+        if (!mapRef.current) return;
+        
+        const [lon, lat] = mapRef.current.getCenter();
+        
+        // Получаем адрес через обратное геокодирование
+        try {
+          const result = await reverseGeocode(lat, lon);
+          if (result && result.point) {
+            // Обновляем адрес в store
+            setFrom(result.title, result.point);
+          }
+        } catch (error) {
+          console.debug("Reverse geocoding error:", error);
+        }
+      }, 2000); // 2 секунды
     };
     
     // Слушаем события карты
-    mapRef.current.on('movestart', () => {
-      setIsMapMoving(true);
-    });
-    
     mapRef.current.on('moveend', handleMapMoveEnd);
     
     // Инициализируем центральный маркер
     updateCenterMarker();
+    
+    // Первое геокодирование через 2 секунды
+    setTimeout(async () => {
+      if (!mapRef.current) return;
+      
+      const [lon, lat] = mapRef.current.getCenter();
+      
+      try {
+        const result = await reverseGeocode(lat, lon);
+        if (result && result.point) {
+          setFrom(result.title, result.point);
+        }
+      } catch (error) {
+        console.debug("Reverse geocoding error:", error);
+      }
+    }, 2000);
     
     return () => {
       markerRef.current?.destroy?.();
