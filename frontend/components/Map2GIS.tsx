@@ -196,9 +196,11 @@ export default function Map2GIS() {
           const result = await reverseGeocode(lat, lon);
           if (result && result.point) {
             console.log("✅ Адрес получен:", result.title);
+            console.log("🌍 Город из геокодирования:", result.city);
             console.log("📝 Обновляем адрес в store через setFrom");
-            // Обновляем адрес в store
-            setFrom(result.title, result.point);
+            // Обновляем адрес в store (с городом если есть)
+            const fullLabel = result.city ? `${result.title}, ${result.city}` : result.title;
+            setFrom(fullLabel, result.point);
           }
         } catch (error) {
           console.debug("Reverse geocoding error:", error);
