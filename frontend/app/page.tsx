@@ -116,9 +116,6 @@ export default function Page() {
                           onOpenSettings={() => setIsSettingsModalOpen(true)}
                         />
                       </div>
-
-                      {/* Информация о поездке - всегда показываем */}
-                      <RideInfo />
                     </>
                   )}
 
@@ -142,6 +139,9 @@ export default function Page() {
                       </div>
                     </div>
                   )}
+
+                  {/* Информация о поездке - прямо над кнопкой */}
+                  <RideInfo />
 
                   {/* Кнопка поиска — в самом низу */}
                   <div className="mt-auto">
