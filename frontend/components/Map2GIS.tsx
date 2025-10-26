@@ -139,7 +139,7 @@ export default function Map2GIS() {
     );
   };
 
-  // Инициализация карты
+  // Инициализация карты (только один раз)
   useEffect(() => {
     if (!ref.current || mapRef.current || !window.mapgl) return;
     
@@ -161,8 +161,19 @@ export default function Map2GIS() {
       zoom: 12,
     });
     
-    // Debounce для обратного геокодирования
+    return () => {
+      markerRef.current?.destroy?.();
+      circleRef.current?.destroy?.();
+      mapRef.current?.destroy?.();
+    };
+  }, []); // Инициализация только один раз
+  
+  // Обработка событий карты в режиме выбора
+  useEffect(() => {
+    if (!mapRef.current) return;
+    
     let debounceTimer: NodeJS.Timeout;
+    
     const handleMapMoveEnd = () => {
       console.log("📍 moveend событие - карта остановилась");
       
@@ -205,12 +216,10 @@ export default function Map2GIS() {
     mapRef.current.on('moveend', handleMapMoveEnd);
     
     return () => {
-      markerRef.current?.destroy?.();
-      circleRef.current?.destroy?.();
-      mapRef.current?.destroy?.();
+      mapRef.current?.off('moveend', handleMapMoveEnd);
       clearTimeout(debounceTimer);
     };
-  }, [isSelectingOnMap]);
+  }, [isSelectingOnMap]); // Этот эффект перезапускается при изменении режима
 
   // Автоматически запрашиваем геолокацию после создания карты
   useEffect(() => {
