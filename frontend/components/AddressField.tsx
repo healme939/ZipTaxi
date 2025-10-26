@@ -21,6 +21,7 @@ export default function AddressField({ kind, label, onFocus, compact = false, sh
   const [selectedValue, setSelectedValue] = useState("");
   const [selectedCity, setSelectedCity] = useState<{title: string, region: string, city: string, point?: any} | null>(null);
   const [selectedStreet, setSelectedStreet] = useState<{title: string, city: string, point?: any} | null>(null);
+  const [skipSuggestLoad, setSkipSuggestLoad] = useState(false);
   
   // Состояние для отслеживания touch-событий
   const [touchStart, setTouchStart] = useState<{x: number, y: number, time: number} | null>(null);
@@ -61,10 +62,17 @@ export default function AddressField({ kind, label, onFocus, compact = false, sh
     console.log(`🔍 AddressField ${kind}: синхронизация с store`, { currentLabel, q });
     
     // Если в store есть адрес и он отличается от q - синхронизируем
-    if (currentLabel && q !== currentLabel) {
-      console.log(`🔍 AddressField ${kind}: обновляем q с '${q}' на '${currentLabel}'`);
-      setQ(currentLabel);
-      setSelectedValue(currentLabel);
+      if (currentLabel && q !== currentLabel) {
+        console.log(`🔍 AddressField ${kind}: обновляем q с '${q}' на '${currentLabel}'`);
+        setQ(currentLabel);
+        setSelectedValue(currentLabel);
+        
+        // Если обновление произошло из режима выбора на карте - устанавливаем флаг
+        if (isSelectingOnMap) {
+          setSkipSuggestLoad(true);
+          // Сбрасываем флаг через небольшую задержку
+          setTimeout(() => setSkipSuggestLoad(false), 100);
+        }
       
       // Если для поля "Откуда" пришло settlement - инициализируем selectedCity
       if (kind === "from" && currentLabel) {
@@ -92,6 +100,11 @@ export default function AddressField({ kind, label, onFocus, compact = false, sh
   useEffect(() => {
     const id = setTimeout(async () => {
       if (!q.trim()) { setList([]); setOpen(false); return; }
+      
+      // Пропускаем загрузку подсказок если установлен флаг skipSuggestLoad
+      if (skipSuggestLoad) { 
+        setList([]); setOpen(false); return; 
+      }
       
       // Не показываем подсказки если находится в режиме выбора на карте и текст совпадает с выбранным значением
       if (isSelectingOnMap && q === selectedValue) { 
@@ -170,7 +183,7 @@ export default function AddressField({ kind, label, onFocus, compact = false, sh
       }
     }, 300);
     return () => clearTimeout(id);
-  }, [q, refPoint.lon, refPoint.lat, kind, fromPoint, selectedValue, selectedCity, selectedStreet]);
+  }, [q, refPoint.lon, refPoint.lat, kind, fromPoint, selectedCity, selectedStreet, skipSuggestLoad, isSelectingOnMap, selectedValue]);
 
   // Функции для обработки touch-событий
   const handleTouchStart = (e: React.TouchEvent, index: number) => {
