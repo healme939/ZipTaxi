@@ -9,11 +9,17 @@ export default function CancelButton() {
     setSearchingDriver, 
     setOrderError,
     setLoading,
-    loading
+    loading,
+    fromPoint,
+    toPoint,
+    fromLabel,
+    toLabel
   } = useRideStore();
 
   const handleCancel = async () => {
     if (!currentOrder) return;
+    
+    console.log('🔍 До отмены - адреса:', { fromPoint, toPoint, fromLabel, toLabel });
     
     try {
       setLoading(true);
@@ -32,6 +38,8 @@ export default function CancelButton() {
       // Сбрасываем только состояние заказа, адреса сохраняем
       setCurrentOrder(null);
       setSearchingDriver(false);
+      
+      console.log('🔍 После отмены - адреса:', { fromPoint, toPoint, fromLabel, toLabel });
       
       // Показываем уведомление
       alert('Заказ отменен');
