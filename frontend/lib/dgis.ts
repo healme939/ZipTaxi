@@ -103,6 +103,7 @@ export async function reverseGeocode(lat: number, lon: number) {
     point: item.point ? ("lon" in item.point ? item.point : { lon: item.point[0], lat: item.point[1] }) : undefined,
     city: item.adm_div?.find?.((d: any) => d.type === "city")?.name || "",
     region: item.adm_div?.find?.((d: any) => d.type === "region" || d.type === "area")?.name || "",
+    settlement: item.adm_div?.find?.((d: any) => d.type === "settlement")?.name || "",
   };
   
   console.log("📍 Результат reverseGeocode:", result.title, "в точке", result.point);

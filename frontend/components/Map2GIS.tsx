@@ -22,7 +22,7 @@ export default function Map2GIS() {
   const [geolocationError, setGeolocationError] = useState(false);
   const locationRequestedRef = useRef(false);
   const [isMapMoving, setIsMapMoving] = useState(false);
-  const [selectedAddress, setSelectedAddress] = useState<{title: string, city?: string, full_address_name?: string, purpose_name?: string, point?: {lon: number, lat: number}} | null>(null);
+  const [selectedAddress, setSelectedAddress] = useState<{title: string, city?: string, settlement?: string, full_address_name?: string, purpose_name?: string, point?: {lon: number, lat: number}} | null>(null);
   const confirmMarkerRef = useRef<HTMLDivElement>(null);
 
   // Определяем мобильное устройство (избегаем hydration ошибок)
@@ -217,7 +217,8 @@ export default function Map2GIS() {
             console.log("🗺️ Режим выбора на карте - сохраняем адрес для подтверждения");
             setSelectedAddress({ 
               title: fullLabel, 
-              city: result.city, 
+              city: result.city,
+              settlement: result.settlement,
               full_address_name: result.full_address_name,
               purpose_name: result.purpose_name,
               point: result.point 
@@ -320,8 +321,10 @@ export default function Map2GIS() {
                   <div className="flex gap-2 mt-3">
                     <button
                       onClick={() => {
-                        const addressToSave = selectedAddress.full_address_name || selectedAddress.title;
+                        // Сохраняем settlement (название населенного пункта) для selectedCity в AddressField
+                        const addressToSave = selectedAddress.settlement || selectedAddress.full_address_name || selectedAddress.title;
                         console.log("✅ Пользователь подтвердил адрес:", addressToSave);
+                        console.log("🏘️ Settlement:", selectedAddress.settlement);
                         if (selectingFor === "from") {
                           setFrom(addressToSave, selectedAddress.point);
                         } else if (selectingFor === "to") {
