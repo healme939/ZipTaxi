@@ -58,9 +58,13 @@ export default function AddressField({ kind, label, onFocus, compact = false, sh
   // Сброс состояний при смене адресов местами
   useEffect(() => {
     const currentLabel = kind === "from" ? fromLabel : toLabel;
+    console.log(`🔍 AddressField ${kind}: useEffect сработал`, { currentLabel, q, selectedCity: selectedCity?.title });
+    
     // Сбрасываем состояния только если адрес изменился извне (например, при смене местами)
     // и новый адрес не содержит выбранный город
-    if (currentLabel !== q && currentLabel && !q.includes(selectedCity?.title || "")) {
+    // И только если поле ввода пустое (чтобы не сбрасывать при отмене заказа)
+    if (currentLabel !== q && currentLabel && !q.includes(selectedCity?.title || "") && !q.trim()) {
+      console.log(`🔍 AddressField ${kind}: сбрасываем состояния`);
       setSelectedCity(null);
       setSelectedStreet(null);
       setSelectedValue("");
