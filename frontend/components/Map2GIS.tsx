@@ -17,7 +17,7 @@ export default function Map2GIS() {
   const mapRef = useRef<any>(null);
   const markerRef = useRef<any>(null);
   const circleRef = useRef<any>(null);
-  const [userLocation, setUserLocation] = useState<{lon: number, lat: number} | null>(null);
+  const [userLocation, setUserLocation] = useState<{lon: number, lat: number, accuracy?: number} | null>(null);
   const [geolocationError, setGeolocationError] = useState(false);
   const locationRequestedRef = useRef(false);
 
@@ -39,6 +39,21 @@ export default function Map2GIS() {
     if (mapRef.current) {
       mapRef.current.setCenter([lon, lat]);
     }
+  };
+
+  // Функция расчета оптимального зума для видимости круга погрешности
+  // Использует формулу для покрытия радиуса (в метрах) на карте
+  const calculateZoomForRadius = (radiusMeters: number): number => {
+    // Примерная формула: чем больше радиус, тем меньший зум нужен
+    // Для радиуса 10м - зум ~18, для 100м - ~16, для 1000м - ~14
+    if (radiusMeters < 20) return 18;
+    if (radiusMeters < 50) return 17;
+    if (radiusMeters < 100) return 16;
+    if (radiusMeters < 250) return 15;
+    if (radiusMeters < 500) return 14;
+    if (radiusMeters < 1000) return 13;
+    if (radiusMeters < 2000) return 12;
+    return 11;
   };
 
   // Функция получения геолокации с маркером и кругом
@@ -75,9 +90,17 @@ export default function Map2GIS() {
         }
 
         mapRef.current.setCenter(coords);
-        if (mapRef.current.getZoom() < 16) mapRef.current.setZoom(16);
         
-        setUserLocation({ lon: coords[0], lat: coords[1] });
+        // Рассчитываем оптимальный зум для видимости круга погрешности
+        const optimalZoom = calculateZoomForRadius(pos.coords.accuracy);
+        const currentZoom = mapRef.current.getZoom();
+        mapRef.current.setZoom(Math.max(currentZoom, optimalZoom));
+        
+        setUserLocation({ 
+          lon: coords[0], 
+          lat: coords[1], 
+          accuracy: pos.coords.accuracy 
+        });
       },
       (error) => {
         console.debug("Geolocation error:", error);
@@ -141,7 +164,13 @@ export default function Map2GIS() {
 
   return (
     <div ref={ref} className="h-full w-full bg-gray-200 relative">
-      {/* Fallback текст скрыт - карта загружается без сообщений */}
+      {/* Информация о радиусе погрешности */}
+      {userLocation?.accuracy && (
+        <div className="absolute top-4 left-4 z-10 bg-white rounded-lg shadow-lg px-3 py-2 text-sm">
+          <div className="font-semibold">Радиус погрешности:</div>
+          <div>{Math.floor(userLocation.accuracy)} м</div>
+        </div>
+      )}
     </div>
   );
 }
