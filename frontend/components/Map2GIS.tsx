@@ -41,37 +41,38 @@ export default function Map2GIS() {
     }
   };
 
-  // Функция установки границ карты для видимости круга погрешности
-  // Использует преобразование радиуса из метров в градусы и fitToBoundingBox
+  // Функция установки центра и зума для видимости круга погрешности
   const fitCircleToMap = (lon: number, lat: number, radiusMeters: number) => {
     if (!mapRef.current) return;
 
-    // Радиус Земли в метрах
-    const earthRadius = 6371000;
+    // Устанавливаем центр карты на локацию пользователя
+    mapRef.current.setCenter([lon, lat]);
     
-    // Преобразование радиуса из метров в градусы
-    const latDiff = (radiusMeters / earthRadius) * (180 / Math.PI);
-    const lngDiff = latDiff / Math.cos(lat * (Math.PI / 180));
-    
-    // Определение границ для круга с запасом (padding)
-    const padding = 1.2; // 20% запас для красоты
-    const bounds = [
-      [lon - lngDiff * padding, lat - latDiff * padding], // Юго-запад
-      [lon + lngDiff * padding, lat + latDiff * padding]  // Северо-восток
-    ];
-
-    // Устанавливаем границы карты
-    try {
-      // Используем fitToBoundingBox если доступен в 2GIS MapGL
-      if (mapRef.current.fitToBoundingBox) {
-        mapRef.current.fitToBoundingBox(bounds);
-      } else {
-        // Fallback: используем setBounds или рассчитываем зум вручную
-        mapRef.current.setBounds(bounds);
-      }
-    } catch (error) {
-      console.debug("Error setting bounds:", error);
+    // Рассчитываем оптимальный зум на основе радиуса
+    // Чем больше радиус, тем меньший зум нужен
+    let zoom: number;
+    if (radiusMeters < 20) {
+      zoom = 18;
+    } else if (radiusMeters < 50) {
+      zoom = 17;
+    } else if (radiusMeters < 100) {
+      zoom = 16;
+    } else if (radiusMeters < 250) {
+      zoom = 15;
+    } else if (radiusMeters < 500) {
+      zoom = 14;
+    } else if (radiusMeters < 1000) {
+      zoom = 13;
+    } else if (radiusMeters < 2000) {
+      zoom = 12;
+    } else if (radiusMeters < 5000) {
+      zoom = 11;
+    } else {
+      zoom = 10;
     }
+    
+    // Устанавливаем зум
+    mapRef.current.setZoom(zoom);
   };
 
   // Функция получения геолокации с маркером и кругом
