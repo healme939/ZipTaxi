@@ -174,8 +174,11 @@ export default function Map2GIS() {
     
     let debounceTimer: NodeJS.Timeout;
     
-    // При начале движения карты скрываем подсказку
+    // При начале движения карты скрываем подсказку и отменяем таймер
     const handleMapMove = () => {
+      // Отменяем предыдущий таймер при каждом движении
+      clearTimeout(debounceTimer);
+      
       if (isSelectingOnMap && selectedAddress) {
         console.log("🗺️ Карта начала движение - скрываем подсказку");
         setSelectedAddress(null);
