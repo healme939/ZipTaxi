@@ -37,10 +37,10 @@
     {
       "path": "components/Map2GIS.tsx",
       "exports": ["default"],
-      "uses": ["@/store/useRideStore"],
+      "uses": ["@/store/useRideStore", "@/lib/dgis"],
       "docRefs": [],
       "status": "updated",
-      "note": "Добавлен маркер геолокации пользователя с кругом погрешности. Автоматический расчет зума для видимости круга независимо от радиуса (10м - 200км+). Экспорт getUserLocation2GIS через window для ручного вызова."
+      "note": "Карта с красным центральным маркером и обратным геокодированием. При движении карты маркер остается в центре, через 500ms после остановки выполняется геокодирование и адрес обновляется в поле 'Откуда'. Автолокация пользователя с кругом погрешности (zoom адаптируется 10м-200км+)."
     },
     {
       "path": "components/MobilePages.tsx",
@@ -231,7 +231,8 @@
     },
     {
       "path": "lib/dgis.ts",
-      "usedBy": ["components/AddressField.tsx", "components/RideInfo.tsx", "components/MobilePages.tsx", "components/SearchButton.tsx"]
+      "usedBy": ["components/AddressField.tsx", "components/RideInfo.tsx", "components/Map2GIS.tsx", "components/MobilePages.tsx", "components/SearchButton.tsx"],
+      "note": "Добавлена функция reverseGeocode() для обратного геокодирования центра карты"
     },
     {
       "path": "lib/geo.ts",
