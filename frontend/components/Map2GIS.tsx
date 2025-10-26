@@ -175,7 +175,7 @@ export default function Map2GIS() {
       ref.current.appendChild(centerMarkerElement);
     }
     
-    // Debounce для обратного геокодирования - ждем 2 секунды после остановки
+    // Debounce для обратного геокодирования
     let debounceTimer: NodeJS.Timeout;
     const handleMapMoveEnd = () => {
       console.log("📍 moveend событие - карта остановилась");
@@ -183,7 +183,7 @@ export default function Map2GIS() {
       // Отменяем предыдущий таймер
       clearTimeout(debounceTimer);
       
-      // Устанавливаем новый таймер на 2 секунды для геокодирования
+      // Устанавливаем небольшой таймер для debounce (не 2 секунды!)
       debounceTimer = setTimeout(async () => {
         if (!mapRef.current) return;
         
@@ -203,16 +203,16 @@ export default function Map2GIS() {
         } catch (error) {
           console.debug("Reverse geocoding error:", error);
         }
-      }, 2000); // 2 секунды
+      }, 500); // Короткий debounce 500ms
     };
     
     // Слушаем события карты
     mapRef.current.on('moveend', handleMapMoveEnd);
     
-    // Первое геокодирование через 2 секунды после загрузки
+    // Первое геокодирование сразу после загрузки
     setTimeout(() => {
       handleMapMoveEnd();
-    }, 2000);
+    }, 500);
     
     return () => {
       markerRef.current?.destroy?.();

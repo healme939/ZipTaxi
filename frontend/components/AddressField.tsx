@@ -68,21 +68,8 @@ export default function AddressField({ kind, label, onFocus, compact = false, sh
     }
   }, [fromLabel, toLabel, kind]);
 
-  // Сброс состояний при смене адресов местами
-  useEffect(() => {
-    const currentLabel = kind === "from" ? fromLabel : toLabel;
-    console.log(`🔍 AddressField ${kind}: useEffect сработал`, { currentLabel, q, selectedCity: selectedCity?.title });
-    
-    // Сбрасываем состояния только если адрес изменился извне (например, при смене местами)
-    // и новый адрес не содержит выбранный город
-    // И только если поле ввода пустое (чтобы не сбрасывать при отмене заказа)
-    if (currentLabel !== q && currentLabel && !q.includes(selectedCity?.title || "") && !q.trim()) {
-      console.log(`🔍 AddressField ${kind}: сбрасываем состояния`);
-      setSelectedCity(null);
-      setSelectedStreet(null);
-      setSelectedValue("");
-    }
-  }, [fromLabel, toLabel, kind]);
+  // Сброс состояний при смене адресов местами - УДАЛЕН
+  // Эта логика мешала обновлению адреса при движении карты
 
   // ref-точка: для "to" считаем от fromPoint; иначе — геолокация или Москва
   const refPoint = kind === "to" && fromPoint
