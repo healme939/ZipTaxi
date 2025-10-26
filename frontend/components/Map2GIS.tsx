@@ -209,7 +209,7 @@ export default function Map2GIS() {
         } catch (error) {
           console.debug("Reverse geocoding error:", error);
         }
-      }, 500); // Короткий debounce 500ms
+      }, 1500); // Debounce 1.5 секунды
     };
     
     // Слушаем события карты
@@ -277,42 +277,49 @@ export default function Map2GIS() {
             </svg>
           </div>
           
-          {/* Подсказка подтверждения адреса */}
+          {/* Подсказка подтверждения адреса - позиционируем ближе к маркеру */}
           {selectedAddress && (
-            <div className="absolute top-4 left-1/2 -translate-x-1/2 z-30 bg-white rounded-lg shadow-lg p-4 border-2 border-red-500 min-w-[300px]">
-              <div className="text-sm font-semibold mb-2 text-gray-800">
-                Это то место?
-              </div>
-              <div className="text-xs text-gray-600 mb-3">
-                {selectedAddress.title}
-              </div>
-              <div className="flex gap-2">
-                <button
-                  onClick={() => {
-                    console.log("✅ Пользователь подтвердил адрес:", selectedAddress.title);
-                    // Сохраняем адрес в store в зависимости от selectingFor
-                    if (selectingFor === "from") {
-                      setFrom(selectedAddress.title, selectedAddress.point);
-                    } else if (selectingFor === "to") {
-                      setTo(selectedAddress.title, selectedAddress.point);
-                    }
-                    // Сбрасываем состояние
-                    setSelectedAddress(null);
-                    stopSelectingOnMap();
-                  }}
-                  className="flex-1 bg-green-500 hover:bg-green-600 text-white font-semibold py-2 px-4 rounded-lg transition-colors"
-                >
-                  Да
-                </button>
-                <button
-                  onClick={() => {
-                    console.log("❌ Пользователь отменил выбор");
-                    setSelectedAddress(null);
-                  }}
-                  className="flex-1 bg-gray-200 hover:bg-gray-300 text-gray-800 font-semibold py-2 px-4 rounded-lg transition-colors"
-                >
-                  Отмена
-                </button>
+            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-[calc(100%+60px)] z-30 bg-white rounded-xl shadow-2xl p-3 border border-gray-200 w-[280px]">
+              <div className="flex items-start gap-3">
+                <div className="flex-shrink-0 w-10 h-10 rounded-full bg-green-100 flex items-center justify-center">
+                  <svg className="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+                  </svg>
+                </div>
+                <div className="flex-1 min-w-0">
+                  <div className="text-sm font-semibold mb-1 text-gray-800">
+                    Это то место?
+                  </div>
+                  <div className="text-xs text-gray-600 truncate">
+                    {selectedAddress.title}
+                  </div>
+                  <div className="flex gap-2 mt-3">
+                    <button
+                      onClick={() => {
+                        console.log("✅ Пользователь подтвердил адрес:", selectedAddress.title);
+                        if (selectingFor === "from") {
+                          setFrom(selectedAddress.title, selectedAddress.point);
+                        } else if (selectingFor === "to") {
+                          setTo(selectedAddress.title, selectedAddress.point);
+                        }
+                        setSelectedAddress(null);
+                        stopSelectingOnMap();
+                      }}
+                      className="flex-1 bg-green-500 hover:bg-green-600 text-white text-sm font-medium py-1.5 px-3 rounded-lg transition-colors"
+                    >
+                      Да
+                    </button>
+                    <button
+                      onClick={() => {
+                        console.log("❌ Пользователь отменил выбор");
+                        setSelectedAddress(null);
+                      }}
+                      className="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-700 text-sm font-medium py-1.5 px-3 rounded-lg transition-colors"
+                    >
+                      Нет
+                    </button>
+                  </div>
+                </div>
               </div>
             </div>
           )}
