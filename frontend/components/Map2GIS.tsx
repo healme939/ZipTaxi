@@ -41,19 +41,37 @@ export default function Map2GIS() {
     }
   };
 
-  // Функция расчета оптимального зума для видимости круга погрешности
-  // Использует формулу для покрытия радиуса (в метрах) на карте
-  const calculateZoomForRadius = (radiusMeters: number): number => {
-    // Примерная формула: чем больше радиус, тем меньший зум нужен
-    // Для радиуса 10м - зум ~18, для 100м - ~16, для 1000м - ~14
-    if (radiusMeters < 20) return 18;
-    if (radiusMeters < 50) return 17;
-    if (radiusMeters < 100) return 16;
-    if (radiusMeters < 250) return 15;
-    if (radiusMeters < 500) return 14;
-    if (radiusMeters < 1000) return 13;
-    if (radiusMeters < 2000) return 12;
-    return 11;
+  // Функция установки границ карты для видимости круга погрешности
+  // Использует преобразование радиуса из метров в градусы и fitToBoundingBox
+  const fitCircleToMap = (lon: number, lat: number, radiusMeters: number) => {
+    if (!mapRef.current) return;
+
+    // Радиус Земли в метрах
+    const earthRadius = 6371000;
+    
+    // Преобразование радиуса из метров в градусы
+    const latDiff = (radiusMeters / earthRadius) * (180 / Math.PI);
+    const lngDiff = latDiff / Math.cos(lat * (Math.PI / 180));
+    
+    // Определение границ для круга с запасом (padding)
+    const padding = 1.2; // 20% запас для красоты
+    const bounds = [
+      [lon - lngDiff * padding, lat - latDiff * padding], // Юго-запад
+      [lon + lngDiff * padding, lat + latDiff * padding]  // Северо-восток
+    ];
+
+    // Устанавливаем границы карты
+    try {
+      // Используем fitToBoundingBox если доступен в 2GIS MapGL
+      if (mapRef.current.fitToBoundingBox) {
+        mapRef.current.fitToBoundingBox(bounds);
+      } else {
+        // Fallback: используем setBounds или рассчитываем зум вручную
+        mapRef.current.setBounds(bounds);
+      }
+    } catch (error) {
+      console.debug("Error setting bounds:", error);
+    }
   };
 
   // Функция получения геолокации с маркером и кругом
@@ -89,12 +107,8 @@ export default function Map2GIS() {
           }
         }
 
-        mapRef.current.setCenter(coords);
-        
-        // Рассчитываем оптимальный зум для видимости круга погрешности
-        const optimalZoom = calculateZoomForRadius(pos.coords.accuracy);
-        const currentZoom = mapRef.current.getZoom();
-        mapRef.current.setZoom(Math.max(currentZoom, optimalZoom));
+        // Устанавливаем карту так, чтобы круг погрешности был виден полностью
+        fitCircleToMap(coords[0], coords[1], pos.coords.accuracy);
         
         setUserLocation({ 
           lon: coords[0], 
