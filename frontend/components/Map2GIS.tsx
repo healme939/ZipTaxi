@@ -187,10 +187,13 @@ export default function Map2GIS() {
         
         const [lon, lat] = mapRef.current.getCenter();
         
+        console.log("🔍 Геокодируем центр карты после остановки:", { lon, lat });
+        
         // Получаем адрес через обратное геокодирование
         try {
           const result = await reverseGeocode(lat, lon);
           if (result && result.point) {
+            console.log("✅ Адрес получен:", result.title);
             // Обновляем адрес в store
             setFrom(result.title, result.point);
           }
@@ -203,20 +206,9 @@ export default function Map2GIS() {
     // Слушаем события карты
     mapRef.current.on('moveend', handleMapMoveEnd);
     
-    // Первое геокодирование через 2 секунды
-    setTimeout(async () => {
-      if (!mapRef.current) return;
-      
-      const [lon, lat] = mapRef.current.getCenter();
-      
-      try {
-        const result = await reverseGeocode(lat, lon);
-        if (result && result.point) {
-          setFrom(result.title, result.point);
-        }
-      } catch (error) {
-        console.debug("Reverse geocoding error:", error);
-      }
+    // Первое геокодирование через 2 секунды после загрузки
+    setTimeout(() => {
+      handleMapMoveEnd();
     }, 2000);
     
     return () => {
