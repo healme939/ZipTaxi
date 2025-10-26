@@ -93,6 +93,11 @@ export default function AddressField({ kind, label, onFocus, compact = false, sh
     const id = setTimeout(async () => {
       if (!q.trim()) { setList([]); setOpen(false); return; }
       
+      // Не показываем подсказки если находится в режиме выбора на карте и текст совпадает с выбранным значением
+      if (isSelectingOnMap && q === selectedValue) { 
+        setList([]); setOpen(false); return; 
+      }
+      
       // Не показываем подсказки если текущий текст совпадает с выбранным значением (но только если не выбран город или улица)
       if (q === selectedValue && !selectedCity && !selectedStreet) { 
         setList([]); setOpen(false); return; 
