@@ -101,7 +101,7 @@ export default function Page() {
                   {!isSearchingDriver && (
                     <>
                       {/* Откуда */}
-                      <AddressField kind="from" label="Откуда" />
+                      <AddressField kind="from" label="Откуда" showMapButton={true} />
 
                       {/* Кнопка «поменять местами» */}
                       <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 -my-1 mt-6">

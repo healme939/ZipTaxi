@@ -35,7 +35,7 @@ export default function AddressField({ kind, label, onFocus, compact = false, sh
   }, [autoFocus]);
 
 
-  const { fromPoint, setFrom, setTo, fromLabel, toLabel } = useRideStore();
+  const { fromPoint, setFrom, setTo, fromLabel, toLabel, startSelectingOnMap, stopSelectingOnMap, isSelectingOnMap, selectingFor } = useRideStore();
   const [userLocation, setUserLocation] = useState<{lon: number, lat: number} | null>(null);
 
   // Запрашиваем геолокацию для поиска
@@ -483,8 +483,9 @@ export default function AddressField({ kind, label, onFocus, compact = false, sh
                 type="button"
                 className="w-full flex items-center justify-center gap-2 py-2 px-4 rounded-lg border border-neon-cyan/30 bg-neon-cyan/10 text-neon-cyan hover:bg-neon-cyan/20 transition-colors duration-300"
                 onClick={() => {
-                  // TODO: Реализовать выбор на карте
-                  console.log("Выбор на карте для", kind);
+                  console.log("🗺️ Выбор на карте для", kind);
+                  startSelectingOnMap(kind);
+                  setOpen(false); // Закрываем список подсказок
                 }}
               >
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">

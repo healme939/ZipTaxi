@@ -14,7 +14,7 @@ declare global {
 /** Простая карта 2GIS - точно как в рабочем проекте */
 export default function Map2GIS() {
   const ref = useRef<HTMLDivElement>(null);
-  const { fromPoint, setFrom } = useRideStore();
+  const { fromPoint, setFrom, isSelectingOnMap, selectingFor, stopSelectingOnMap, setTo } = useRideStore();
   const mapRef = useRef<any>(null);
   const markerRef = useRef<any>(null);
   const circleRef = useRef<any>(null);
@@ -22,6 +22,8 @@ export default function Map2GIS() {
   const [geolocationError, setGeolocationError] = useState(false);
   const locationRequestedRef = useRef(false);
   const [isMapMoving, setIsMapMoving] = useState(false);
+  const [selectedAddress, setSelectedAddress] = useState<{title: string, city?: string, point?: {lon: number, lat: number}} | null>(null);
+  const confirmMarkerRef = useRef<HTMLDivElement>(null);
 
   // Определяем мобильное устройство (избегаем hydration ошибок)
   const [isMobile, setIsMobile] = useState(false);
@@ -197,10 +199,18 @@ export default function Map2GIS() {
           if (result && result.point) {
             console.log("✅ Адрес получен:", result.title);
             console.log("🌍 Город из геокодирования:", result.city);
-            console.log("📝 Обновляем адрес в store через setFrom");
-            // Обновляем адрес в store (с городом если есть)
-            const fullLabel = result.city ? `${result.title}, ${result.city}` : result.title;
-            setFrom(fullLabel, result.point);
+            
+            // Если мы в режиме выбора на карте - сохраняем адрес для подтверждения
+            if (isSelectingOnMap) {
+              const fullLabel = result.city ? `${result.title}, ${result.city}` : result.title;
+              console.log("🗺️ Режим выбора на карте - сохраняем адрес для подтверждения");
+              setSelectedAddress({ title: fullLabel, city: result.city, point: result.point });
+            } else {
+              // В обычном режиме обновляем store напрямую
+              console.log("📝 Обновляем адрес в store через setFrom");
+              const fullLabel = result.city ? `${result.title}, ${result.city}` : result.title;
+              setFrom(fullLabel, result.point);
+            }
           }
         } catch (error) {
           console.debug("Reverse geocoding error:", error);
@@ -256,6 +266,60 @@ export default function Map2GIS() {
           <div className="font-semibold">Радиус погрешности:</div>
           <div>{Math.floor(userLocation.accuracy)} м</div>
         </div>
+      )}
+      
+      {/* Красный центральный маркер - показываем только в режиме выбора на карте */}
+      {isSelectingOnMap && (
+        <>
+          {/* Центральный маркер */}
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-[calc(50%+24px)] z-20 pointer-events-none">
+            <svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="24" cy="24" r="22" fill="#FF1744" fillOpacity="0.2"/>
+              <circle cx="24" cy="24" r="16" fill="#FF1744" fillOpacity="0.4"/>
+              <circle cx="24" cy="24" r="10" fill="#FF1744"/>
+            </svg>
+          </div>
+          
+          {/* Подсказка подтверждения адреса */}
+          {selectedAddress && (
+            <div className="absolute top-4 left-1/2 -translate-x-1/2 z-30 bg-white rounded-lg shadow-lg p-4 border-2 border-red-500 min-w-[300px]">
+              <div className="text-sm font-semibold mb-2 text-gray-800">
+                Это то место?
+              </div>
+              <div className="text-xs text-gray-600 mb-3">
+                {selectedAddress.title}
+              </div>
+              <div className="flex gap-2">
+                <button
+                  onClick={() => {
+                    console.log("✅ Пользователь подтвердил адрес:", selectedAddress.title);
+                    // Сохраняем адрес в store в зависимости от selectingFor
+                    if (selectingFor === "from") {
+                      setFrom(selectedAddress.title, selectedAddress.point);
+                    } else if (selectingFor === "to") {
+                      setTo(selectedAddress.title, selectedAddress.point);
+                    }
+                    // Сбрасываем состояние
+                    setSelectedAddress(null);
+                    stopSelectingOnMap();
+                  }}
+                  className="flex-1 bg-green-500 hover:bg-green-600 text-white font-semibold py-2 px-4 rounded-lg transition-colors"
+                >
+                  Да
+                </button>
+                <button
+                  onClick={() => {
+                    console.log("❌ Пользователь отменил выбор");
+                    setSelectedAddress(null);
+                  }}
+                  className="flex-1 bg-gray-200 hover:bg-gray-300 text-gray-800 font-semibold py-2 px-4 rounded-lg transition-colors"
+                >
+                  Отмена
+                </button>
+              </div>
+            </div>
+          )}
+        </>
       )}
     </div>
   );

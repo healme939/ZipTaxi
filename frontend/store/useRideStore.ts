@@ -31,6 +31,10 @@ type State = {
   isSearchingDriver: boolean;
   showRideInfo: boolean;
   
+  // Режим выбора на карте
+  isSelectingOnMap: boolean;
+  selectingFor: "from" | "to" | null;
+  
   setFrom: (label: string, pt?: Pt) => void;
   setTo: (label: string, pt?: Pt) => void;
   clearFrom: () => void;
@@ -51,6 +55,10 @@ type State = {
   clearOrder: () => void;
   setSearchingDriver: (searching: boolean) => void;
   setShowRideInfo: (show: boolean) => void;
+  
+  // Методы для работы с режимом выбора на карте
+  startSelectingOnMap: (field: "from" | "to") => void;
+  stopSelectingOnMap: () => void;
 };
 
 export const useRideStore = create<State>((set, get) => ({
@@ -74,6 +82,10 @@ export const useRideStore = create<State>((set, get) => ({
   orderError: null,
   isSearchingDriver: false,
   showRideInfo: false,
+  
+  // Начальные значения для режима выбора на карте
+  isSelectingOnMap: false,
+  selectingFor: null,
   
   setFrom: (label, pt) => {
     console.log("📍 Store: setFrom вызван:", { label, pt });
@@ -196,5 +208,16 @@ export const useRideStore = create<State>((set, get) => ({
   setShowRideInfo: (show) => {
     console.log("📊 Store: setShowRideInfo вызван:", show);
     set({ showRideInfo: show });
+  },
+  
+  // Методы для работы с режимом выбора на карте
+  startSelectingOnMap: (field: "from" | "to") => {
+    console.log("🗺️ Store: startSelectingOnMap вызван для:", field);
+    set({ isSelectingOnMap: true, selectingFor: field });
+  },
+  
+  stopSelectingOnMap: () => {
+    console.log("🗺️ Store: stopSelectingOnMap вызван");
+    set({ isSelectingOnMap: false, selectingFor: null });
   },
 }));
