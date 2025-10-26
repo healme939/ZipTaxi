@@ -18,7 +18,6 @@ export default function Map2GIS() {
   const mapRef = useRef<any>(null);
   const markerRef = useRef<any>(null);
   const circleRef = useRef<any>(null);
-  const centerMarkerRef = useRef<any>(null);
   const [userLocation, setUserLocation] = useState<{lon: number, lat: number, accuracy?: number} | null>(null);
   const [geolocationError, setGeolocationError] = useState(false);
   const locationRequestedRef = useRef(false);
@@ -160,29 +159,25 @@ export default function Map2GIS() {
       zoom: 12,
     });
     
-    // Добавляем центральный красный маркер для обратного геокодирования
-    const updateCenterMarker = () => {
-      if (!mapRef.current) return;
-      
-      const [lon, lat] = mapRef.current.getCenter();
-      
-      // Создаем или обновляем красный центральный маркер
-      if (!centerMarkerRef.current) {
-        centerMarkerRef.current = new window.mapgl.Marker(mapRef.current, { 
-          coordinates: [lon, lat],
-          icon: `<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32"><circle cx="16" cy="16" r="8" fill="#ef4444" stroke="#fff" stroke-width="2"/></svg>`
-        });
-      } else {
-        centerMarkerRef.current.setCoordinates([lon, lat]);
-      }
-    };
+    // Добавляем центральный красный маркер (HTML элемент, всегда в центре)
+    const centerMarkerElement = document.createElement('div');
+    centerMarkerElement.className = 'absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-none z-20';
+    centerMarkerElement.innerHTML = `
+      <div class="relative">
+        <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" class="drop-shadow-lg">
+          <path fill="#ef4444" d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
+        </svg>
+      </div>
+    `;
+    
+    // Вставляем маркер в контейнер карты
+    if (ref.current) {
+      ref.current.appendChild(centerMarkerElement);
+    }
     
     // Debounce для обратного геокодирования - ждем 2 секунды после остановки
     let debounceTimer: NodeJS.Timeout;
     const handleMapMoveEnd = () => {
-      // Обновляем позицию маркера сразу
-      updateCenterMarker();
-      
       // Отменяем предыдущий таймер
       clearTimeout(debounceTimer);
       
@@ -208,9 +203,6 @@ export default function Map2GIS() {
     // Слушаем события карты
     mapRef.current.on('moveend', handleMapMoveEnd);
     
-    // Инициализируем центральный маркер
-    updateCenterMarker();
-    
     // Первое геокодирование через 2 секунды
     setTimeout(async () => {
       if (!mapRef.current) return;
@@ -230,7 +222,7 @@ export default function Map2GIS() {
     return () => {
       markerRef.current?.destroy?.();
       circleRef.current?.destroy?.();
-      centerMarkerRef.current?.destroy?.();
+      centerMarkerElement.remove();
       mapRef.current?.destroy?.();
       clearTimeout(debounceTimer);
     };
