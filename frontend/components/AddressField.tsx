@@ -87,6 +87,22 @@ export default function AddressField({ kind, label, onFocus, compact = false, sh
       }
     }
   }, [fromLabel, toLabel, kind, q]);
+  
+  // Устанавливаем флаг skipSuggestLoad при выходе из режима выбора на карте
+  useEffect(() => {
+    let timeoutId: NodeJS.Timeout;
+    // Когда isSelectingOnMap становится false - устанавливаем флаг на 500мс
+    if (!isSelectingOnMap && skipSuggestLoad === false) {
+      setSkipSuggestLoad(true);
+      timeoutId = setTimeout(() => {
+        setSkipSuggestLoad(false);
+      }, 500);
+    }
+    
+    return () => {
+      if (timeoutId) clearTimeout(timeoutId);
+    };
+  }, [isSelectingOnMap]);
 
   // Сброс состояний при смене адресов местами - УДАЛЕН
   // Эта логика мешала обновлению адреса при движении карты
@@ -104,12 +120,12 @@ export default function AddressField({ kind, label, onFocus, compact = false, sh
         setList([]); setOpen(false); return; 
       }
       
-      if (!q.trim()) { setList([]); setOpen(false); return; }
-      
-      // Пропускаем загрузку подсказок если установлен флаг skipSuggestLoad
-      if (skipSuggestLoad) { 
-        setList([]); setOpen(false); return; 
+      // Если только что вышли из режима выбора на карте - не показываем подсказки еще 200мс
+      if (skipSuggestLoad) {
+        setList([]); setOpen(false); return;
       }
+      
+      if (!q.trim()) { setList([]); setOpen(false); return; }
       
       // Не показываем подсказки если текущий текст совпадает с выбранным значением (но только если не выбран город или улица)
       if (q === selectedValue && !selectedCity && !selectedStreet) { 
