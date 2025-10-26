@@ -99,15 +99,15 @@ export default function AddressField({ kind, label, onFocus, compact = false, sh
   // подгрузка подсказок c простым debounce
   useEffect(() => {
     const id = setTimeout(async () => {
+      // ВАЖНО: вообще не показываем подсказки если находятся в режиме выбора на карте
+      if (isSelectingOnMap) { 
+        setList([]); setOpen(false); return; 
+      }
+      
       if (!q.trim()) { setList([]); setOpen(false); return; }
       
       // Пропускаем загрузку подсказок если установлен флаг skipSuggestLoad
       if (skipSuggestLoad) { 
-        setList([]); setOpen(false); return; 
-      }
-      
-      // Не показываем подсказки если находится в режиме выбора на карте и текст совпадает с выбранным значением
-      if (isSelectingOnMap && q === selectedValue) { 
         setList([]); setOpen(false); return; 
       }
       
