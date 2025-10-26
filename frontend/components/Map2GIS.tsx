@@ -161,22 +161,6 @@ export default function Map2GIS() {
       zoom: 12,
     });
     
-    // Добавляем центральный красный маркер (HTML элемент, всегда в центре)
-    const centerMarkerElement = document.createElement('div');
-    centerMarkerElement.className = 'absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-none z-20';
-    centerMarkerElement.innerHTML = `
-      <div class="relative">
-        <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" class="drop-shadow-lg">
-          <path fill="#ef4444" d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
-        </svg>
-      </div>
-    `;
-    
-    // Вставляем маркер в контейнер карты
-    if (ref.current) {
-      ref.current.appendChild(centerMarkerElement);
-    }
-    
     // Debounce для обратного геокодирования
     let debounceTimer: NodeJS.Timeout;
     const handleMapMoveEnd = () => {
@@ -229,7 +213,6 @@ export default function Map2GIS() {
     return () => {
       markerRef.current?.destroy?.();
       circleRef.current?.destroy?.();
-      centerMarkerElement.remove();
       mapRef.current?.destroy?.();
       clearTimeout(debounceTimer);
     };
