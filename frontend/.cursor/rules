@@ -27,7 +27,16 @@
     "Для ограничения области поиска применяй point+radius, либо point1/point2 (bbox), либо polygon (WKT).",
     "Город лучше фиксировать через city_id: сначала найди id города, затем подставляй city_id в дальнейших запросах.",
     "Не хардкодить ключ; использовать NEXT_PUBLIC_MAPGL_KEY из .env.local. Все ссылки на оф. доки добавляй в комментарии к коду.",
-    "Если затрагиваются вызовы geocoder в api.ts — обязательно обновляй frontend/docs/ai/DECISIONS.md и frontend/docs/ai/GEOCODER.md (что менялось, какие поля/параметры добавили)."
-  
+    "Если затрагиваются вызовы geocoder в api.ts — обязательно обновляй frontend/docs/ai/DECISIONS.md и frontend/docs/ai/GEOCODER.md (что менялось, какие поля/параметры добавили).",
+
+    "--- Feature-Sliced Design ---",
+    "Проект построен на FSD архитектуре. Всегда соблюдай правила импортов:",
+    "  - Entities импортируют только из @shared/*",
+    "  - Features импортируют из @entities/* и @shared/*",
+    "  - Widgets импортируют из @features/*, @entities/* и @shared/*",
+    "Запрещены импорты: components/, lib/, store/, @/*",
+    "Разрешены только алиасы: @entities/*, @features/*, @widgets/*, @shared/*",
+    "Каждый слой должен иметь четкую структуру: ui/, model/, api/, lib/",
+    "UI компоненты должны содержать только разметку, бизнес-логика в model/, API вызовы в api/"
   ]
 }

@@ -1,261 +1,109 @@
 {
-  "components": [
-    {
-      "path": "components/AddressField.tsx",
-      "exports": ["default"],
-      "uses": ["@/store/useRideStore", "@/lib/dgis"],
-      "docRefs": []
+  "project": "ZipTaxi",
+  "description": "Система управления заказами такси с интеграцией 2GIS",
+  "version": "2.0.0",
+  "architecture": "Feature-Sliced Design",
+  "tech": {
+    "frontend": "Next.js 15 + React + TypeScript",
+    "styling": "Tailwind CSS",
+    "state": "Zustand",
+    "maps": "2GIS MapGL API",
+    "structure": "Feature-Sliced Design"
+  },
+  "structure": {
+    "entities": {
+      "order": {
+        "description": "Заказы такси",
+        "components": ["model/types", "store/zustand", "lib/utils"],
+        "features": ["filter", "distance", "zones"]
+      },
+      "ride": {
+        "description": "Поездки и типы заказов",
+        "components": ["model/types", "store/zustand", "lib/utils"],
+        "features": ["passenger", "cargo", "delivery", "scheduled"]
+      }
     },
-    {
-      "path": "components/Brand.tsx",
-      "exports": ["default"],
-      "uses": [],
-      "docRefs": []
+    "features": {
+      "address-autocomplete": {
+        "description": "Автозаполнение адресов с 2GIS",
+        "components": ["api/suggest", "model/use-hook", "lib/formatters", "ui/AddressField"],
+        "features": ["suggestions", "geolocation", "city filtering"]
+      },
+      "create-order": {
+        "description": "Создание заказа",
+        "components": ["ui/SearchButton", "ui/CancelButton"],
+        "features": ["order creation", "price calculation"]
+      }
     },
-    {
-      "path": "components/CancelButton.tsx",
-      "exports": ["default"],
-      "uses": ["@/store/useRideStore", "@/lib/api"],
-      "docRefs": [],
-      "status": "new",
-      "note": "Новый компонент для отмены заказа. Красная кнопка с иконкой X, отменяет текущий заказ через API, сохраняет адреса в store."
+    "widgets": {
+      "driver-orders-view": {
+        "description": "Просмотр заказов водителя",
+        "components": ["ui/OrderCard", "ui/OrderFilters", "ui/ZonesGrid"],
+        "features": ["filter", "zones", "gps status"]
+      },
+      "map": {
+        "description": "Карта 2GIS",
+        "components": ["api/map-helpers", "model/use-map", "ui/Map2GIS"],
+        "features": ["2gis integration", "geolocation", "markers"]
+      },
+      "ride-form": {
+        "description": "Форма создания заказа",
+        "components": ["api/ride-calculator", "model/use-mobile-ride", "model/use-order-creation", "ui/MobilePages"],
+        "features": ["route calculation", "price calculation", "order creation"]
+      },
+      "settings-modal": {
+        "description": "Настройки поездки",
+        "components": ["ui/SettingsModal", "ui/RideSettings", "ui/PassengerSettings", "ui/DeliverySettings"],
+        "features": ["passenger settings", "cargo settings", "delivery settings"]
+      }
     },
-    {
-      "path": "components/DeliverySettings.tsx",
-      "exports": ["default"],
-      "uses": ["@/types/ride", "@/store/useRideStore"],
-      "docRefs": []
-    },
-    {
-      "path": "components/RideInfo.tsx",
-      "exports": ["default"],
-      "uses": ["@/store/useRideStore", "@/lib/dgis"],
-      "docRefs": [],
-      "status": "new",
-      "note": "Новый компонент для отображения информации о поездке (расстояние, время, стоимость). Заменил Farebar."
-    },
-    {
-      "path": "components/Map2GIS.tsx",
-      "exports": ["default"],
-      "uses": ["@/store/useRideStore", "@/lib/dgis"],
-      "docRefs": [],
-      "status": "updated",
-      "note": "Карта с красным центральным маркером и обратным геокодированием. При движении карты маркер остается в центре, через 500ms после остановки выполняется геокодирование и адрес обновляется в поле 'Откуда'. Автолокация пользователя с кругом погрешности (zoom адаптируется 10м-200км+)."
-    },
-    {
-      "path": "components/MobilePages.tsx",
-      "exports": ["default"],
-      "uses": ["@/components/Map2GIS", "@/components/AddressField", "@/components/RideTypeSelector", "@/store/useRideStore", "@/lib/dgis", "@/lib/pricing", "@/lib/api"],
-      "docRefs": []
-    },
-    {
-      "path": "components/PassengerSettings.tsx",
-      "exports": ["default"],
-      "uses": ["@/types/ride", "@/store/useRideStore"],
-      "docRefs": []
-    },
-    {
-      "path": "components/PriceBreakdown.tsx",
-      "exports": ["default"],
-      "uses": ["@/store/useRideStore", "@/lib/pricing"],
-      "docRefs": []
-    },
-    {
-      "path": "components/RideSettings.tsx",
-      "exports": ["default"],
-      "uses": ["@/store/useRideStore", "@/components/PassengerSettings", "@/components/DeliverySettings"],
-      "docRefs": []
-    },
-    {
-      "path": "components/RideTypeSelector.tsx",
-      "exports": ["default"],
-      "uses": ["@/types/ride", "@/store/useRideStore"],
-      "docRefs": []
-    },
-    {
-      "path": "components/SearchButton.tsx",
-      "exports": ["default"],
-      "uses": ["@/store/useRideStore", "@/lib/dgis", "@/lib/api"],
-      "docRefs": [],
-      "status": "updated",
-      "note": "Добавлено создание заказа через API. Кнопка теперь рассчитывает маршрут, создает заказ в БД и показывает статус."
-    },
-    {
-      "path": "components/SettingsButton.tsx",
-      "exports": ["default"],
-      "uses": ["@/store/useRideStore"],
-      "docRefs": []
-    },
-    {
-      "path": "components/SettingsModal.tsx",
-      "exports": ["default"],
-      "uses": ["@/store/useRideStore", "@/components/RideSettings"],
-      "docRefs": []
-    },
-    {
-      "path": "components/SwapButton.tsx",
-      "exports": ["default"],
-      "uses": ["@/store/useRideStore"],
-      "docRefs": []
-    },
-    {
-      "path": "components/orders/AutoAssignmentToggle.tsx",
-      "exports": ["default"],
-      "uses": [],
-      "docRefs": []
-    },
-    {
-      "path": "components/orders/CitySelect.tsx",
-      "exports": ["default"],
-      "uses": ["@/types/orders"],
-      "docRefs": []
-    },
-    {
-      "path": "components/orders/GpsStatusBadge.tsx",
-      "exports": ["default"],
-      "uses": ["@/types/orders"],
-      "docRefs": []
-    },
-    {
-      "path": "components/orders/OrderCard.tsx",
-      "exports": ["default"],
-      "uses": ["@/types/orders", "@/lib/geo"],
-      "docRefs": [],
-      "status": "updated",
-      "note": "Обновлен для работы с новой структурой Order. Исправлены поля fromAddress/toAddress, добавлены функции для orderType и status, обновлена логика отображения кнопки принятия заказа."
-    },
-    {
-      "path": "components/orders/OrderCardSkeleton.tsx",
-      "exports": ["default"],
-      "uses": [],
-      "docRefs": []
-    },
-    {
-      "path": "components/orders/OrderFilters.tsx",
-      "exports": ["default"],
-      "uses": ["@/types/orders"],
-      "docRefs": []
-    },
-    {
-      "path": "components/orders/ZonesGrid.tsx",
-      "exports": ["default"],
-      "uses": ["@/types/orders"],
-      "docRefs": []
+    "shared": {
+      "api": {
+        "description": "API клиенты",
+        "files": ["index.ts"],
+        "features": ["2gis api", "order creation", "driver management"]
+      },
+      "lib": {
+        "description": "Библиотеки",
+        "files": ["dgis.ts", "geo.ts", "pricing.ts"],
+        "features": ["geocoding", "routing", "pricing calculation"]
+      },
+      "ui": {
+        "description": "Общие UI компоненты",
+        "files": ["Brand.tsx", "RideInfo.tsx"],
+        "features": ["branding", "ride info display"]
+      }
     }
-  ],
-  "stores": [
-    {
-      "path": "store/useOrdersStore.ts",
-      "stateKeys": ["orders", "zones", "driver", "loading", "error", "gpsStatus", "viewMode", "selectedZoneId", "filters", "distanceCache"],
-      "actions": ["setDriver", "setOrders", "setZones", "setLoading", "setError", "setGpsStatus", "setViewMode", "setSelectedZoneId", "setFilters", "getFilteredOrders", "getOrdersByZone", "getZoneOrderCounts", "getDistanceToOrder", "addOrder", "removeOrder", "updateOrder", "initialize", "refreshOrders"],
-      "usedBy": ["app/driver/orders/page.tsx", "hooks/useOrders.ts"],
-      "status": "updated",
-      "note": "Исправлена фильтрация заказов - изменен статус с 'active' на 'PENDING'. Обновлены поля в фильтрах (fromAddress/toAddress вместо pickup/dropoff). Добавлено логирование для отладки."
-    },
-    {
-      "path": "store/useRideStore.ts",
-      "stateKeys": ["fromPoint", "toPoint", "fromLabel", "toLabel", "tariff", "surge", "distance", "duration", "price", "loading", "rideType", "rideSettings", "currentOrder", "orderError", "isSearchingDriver", "showRideInfo"],
-      "actions": ["setFrom", "setTo", "clearFrom", "clearTo", "setTariff", "setCalc", "setLoading", "swap", "setRideType", "updatePassengerSettings", "resetRideSettings", "setCurrentOrder", "setOrderError", "clearOrder", "setSearchingDriver", "setShowRideInfo"],
-      "usedBy": ["components/AddressField.tsx", "components/CancelButton.tsx", "components/DeliverySettings.tsx", "components/RideInfo.tsx", "components/Map2GIS.tsx", "components/MobilePages.tsx", "components/PassengerSettings.tsx", "components/PriceBreakdown.tsx", "components/RideSettings.tsx", "components/RideTypeSelector.tsx", "components/SearchButton.tsx", "components/SettingsButton.tsx", "components/SettingsModal.tsx", "components/SwapButton.tsx"]
+  },
+  "fsd_rules": {
+    "layers": ["entities", "features", "widgets", "pages", "app"],
+    "imports": {
+      "allowed": ["@entities/*", "@features/*", "@widgets/*", "@shared/*"],
+      "forbidden": ["components/", "lib/", "store/", "@/*"],
+      "rules": {
+        "entities": "only @shared/*",
+        "features": "@entities/* and @shared/*",
+        "widgets": "@features/*, @entities/* and @shared/*"
+      }
     }
-  ],
-  "api": [
-    {
-      "path": "backend/src/orders/orders.controller.ts",
-      "routes": ["POST /orders", "GET /orders", "GET /orders/pending", "GET /orders/:id", "PATCH /orders/:id/accept", "PATCH /orders/:id/start", "PATCH /orders/:id/complete", "PATCH /orders/:id/cancel"],
-      "dto": ["CreateOrderDto"],
-      "usedBy": ["lib/api.ts", "hooks/useOrders.ts"],
-      "status": "working",
-      "note": "API работает корректно, возвращает 2 заказа из файловой БД. CORS настроен для localhost:3000."
-    },
-    {
-      "path": "backend/src/orders/orders.service.ts",
-      "routes": [],
-      "dto": ["CreateOrderDto", "UpdateOrderDto"],
-      "usedBy": ["backend/src/orders/orders.controller.ts"]
-    },
-    {
-      "path": "backend/src/drivers/drivers.controller.ts",
-      "routes": ["GET /drivers", "GET /drivers/active", "GET /drivers/:id", "PATCH /drivers/:id/location"],
-      "dto": [],
-      "usedBy": ["lib/api.ts"]
-    },
-    {
-      "path": "backend/src/drivers/drivers.service.ts",
-      "routes": [],
-      "dto": [],
-      "usedBy": ["backend/src/drivers/drivers.controller.ts"]
-    }
-  ],
-  "models": [
-    {
-      "path": "backend/prisma/schema.prisma",
-      "entities": ["Order", "Driver"],
-      "relations": [],
-      "status": "unused",
-      "note": "Prisma схема не используется, данные приходят через API"
-    }
-  ],
-  "types": [
-    {
-      "path": "types/orders.ts",
-      "exports": ["Order", "Driver", "Zone", "CityZones", "OrderFilters", "ViewMode", "GpsStatus"],
-      "usedBy": ["store/useOrdersStore.ts", "components/orders/OrderCard.tsx", "components/orders/OrderFilters.tsx", "components/orders/ZonesGrid.tsx", "components/orders/CitySelect.tsx", "components/orders/GpsStatusBadge.tsx", "hooks/useOrders.ts"],
-      "status": "updated",
-      "note": "Исправлены типы Order и Driver для соответствия backend API. Убраны поля pickup/dropoff, добавлены fromAddress/toAddress, fromPoint/toPoint. Статусы изменены на PENDING/ACCEPTED/STARTED/COMPLETED/CANCELLED."
-    },
-    {
-      "path": "types/ride.ts",
-      "exports": ["RideType", "PassengerRideSettings", "CargoRideSettings", "DeliveryRideSettings", "ScheduledRideSettings", "RideSettings", "TaxiRide"],
-      "usedBy": ["store/useRideStore.ts", "components/DeliverySettings.tsx", "components/PassengerSettings.tsx", "components/RideSettings.tsx", "components/RideTypeSelector.tsx", "lib/pricing.ts"]
-    }
-  ],
-  "pages": [
-    {
-      "path": "app/page.tsx",
-      "exports": ["default"],
-      "uses": ["@/components/Map2GIS", "@/components/AddressField", "@/components/RideInfo", "@/components/SearchButton", "@/components/CancelButton", "@/components/SwapButton", "@/components/Brand", "@/components/MobilePages", "@/components/RideTypeSelector", "@/components/SettingsModal", "@/components/PriceBreakdown", "@/store/useRideStore"],
-      "docRefs": [],
-      "status": "updated",
-      "note": "Главная страница с формой создания заказа. Добавлено отображение статуса создания заказа и ошибок."
-    }
-  ],
-  "utils_hooks": [
-    {
-      "path": "hooks/useOrders.ts",
-      "usedBy": ["app/driver/orders/page.tsx"]
-    },
-    {
-      "path": "lib/api.ts",
-      "usedBy": ["hooks/useOrders.ts", "components/CancelButton.tsx", "components/MobilePages.tsx"]
-    },
-    {
-      "path": "lib/dgis.ts",
-      "usedBy": ["components/AddressField.tsx", "components/RideInfo.tsx", "components/Map2GIS.tsx", "components/MobilePages.tsx", "components/SearchButton.tsx"],
-      "note": "Добавлена функция reverseGeocode() для обратного геокодирования центра карты"
-    },
-    {
-      "path": "lib/geo.ts",
-      "usedBy": ["store/useOrdersStore.ts", "components/orders/OrderCard.tsx"]
-    },
-    {
-      "path": "lib/pricing.ts",
-      "usedBy": ["components/MobilePages.tsx", "components/PriceBreakdown.tsx", "lib/api.ts"]
-    }
-  ],
-  "integrations": [
-    {
-      "name": "2ГИС",
-      "entryPoints": ["lib/dgis.ts", "components/Map2GIS.tsx"],
-      "description": "Карты, геолокация, маршруты и поиск адресов",
-      "status": "active",
-      "apiKey": "NEXT_PUBLIC_DGIS_KEY"
-    },
-    {
-      "name": "Telegram MiniApp",
-      "entryPoints": [],
-      "description": "Интеграция с Telegram Mini App (планируется)",
-      "status": "planned"
-    }
-  ]
+  },
+  "recent_changes": {
+    "date": "2025-01-28",
+    "description": "Полный рефакторинг на Feature-Sliced Design",
+    "changes": [
+      "Разделили AddressField на api/model/lib/ui",
+      "Разделили MobilePages на api/model/ui",
+      "Разделили Map2GIS на api/model/ui",
+      "Добавили lib/ в entities",
+      "Перенесли stores из shared в entities",
+      "Все импорты обновлены на FSD алиасы"
+    ]
+  },
+  "stats": {
+    "total_files": 50,
+    "entities": 6,
+    "features": 8,
+    "widgets": 24,
+    "shared": 10
+  }
 }

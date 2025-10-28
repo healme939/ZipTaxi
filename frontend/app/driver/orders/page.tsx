@@ -1,14 +1,14 @@
 "use client";
 import { useEffect, useState, useCallback, useMemo } from "react";
-import { useOrdersStore } from "@/store/useOrdersStore";
-import { Driver, ViewMode } from "@/types/orders";
-import OrderCard from "@/components/orders/OrderCard";
-import OrderCardSkeleton from "@/components/orders/OrderCardSkeleton";
-import ZonesGrid from "@/components/orders/ZonesGrid";
-import GpsStatusBadge from "@/components/orders/GpsStatusBadge";
-import CitySelect from "@/components/orders/CitySelect";
-import OrderFilters from "@/components/orders/OrderFilters";
-import AutoAssignmentToggle from "@/components/orders/AutoAssignmentToggle";
+import { useOrdersStore } from "@entities/order/store";
+import type { Driver, ViewMode } from "@entities/order/model";
+import OrderCard from "@widgets/driver-orders-view/ui/OrderCard";
+import OrderCardSkeleton from "@widgets/driver-orders-view/ui/OrderCardSkeleton";
+import ZonesGrid from "@widgets/driver-orders-view/ui/ZonesGrid";
+import GpsStatusBadge from "@widgets/driver-orders-view/ui/GpsStatusBadge";
+import CitySelect from "@widgets/driver-orders-view/ui/CitySelect";
+import OrderFilters from "@widgets/driver-orders-view/ui/OrderFilters";
+import AutoAssignmentToggle from "@widgets/driver-orders-view/ui/AutoAssignmentToggle";
 
 export default function DriverOrdersPage() {
   const {

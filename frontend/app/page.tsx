@@ -1,18 +1,18 @@
 "use client";
 import { useState, useEffect } from "react";
 
-import Map2GIS from "@/components/Map2GIS";
-import AddressField from "@/components/AddressField";
-import SearchButton from "@/components/SearchButton";
-import SwapButton from "@/components/SwapButton";
-import Brand from "@/components/Brand";
-import MobilePages from "@/components/MobilePages";
-import RideTypeSelector from "@/components/RideTypeSelector";
-import SettingsModal from "@/components/SettingsModal";
-import RideInfo from "@/components/RideInfo";
-import CancelButton from "@/components/CancelButton";
-import { useRideStore } from "@/store/useRideStore";
-import { getRoute, calcPrice } from "@/lib/dgis";
+import Map2GIS from "@widgets/map/ui/Map2GIS";
+import AddressField from "@features/address-autocomplete/ui/AddressField";
+import SearchButton from "@features/create-order/ui/SearchButton";
+import SwapButton from "@widgets/ride-form/ui/SwapButton";
+import Brand from "@shared/ui/Brand";
+import MobilePages from "@widgets/ride-form/ui/MobilePages";
+import RideTypeSelector from "@widgets/ride-form/ui/RideTypeSelector";
+import SettingsModal from "@widgets/settings-modal/ui/SettingsModal";
+import RideInfo from "@shared/ui/RideInfo";
+import CancelButton from "@features/create-order/ui/CancelButton";
+import { useRideStore } from "@entities/ride/store";
+import { getRoute, calcPrice } from "@shared/lib/dgis";
 
 export default function Page() {
   const [isSettingsModalOpen, setIsSettingsModalOpen] = useState(false);
