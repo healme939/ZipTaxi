@@ -1,5 +1,5 @@
 // AI:DOC-REF CONTEXT#utils_hooks DECISIONS#pricing-system-2024-12-19 RULES#utility-structure
-import { RideSettings, PassengerRideSettings, CargoRideSettings, DeliveryRideSettings, ScheduledRideSettings } from "@entities/ride/model";
+import { CargoRideSettings, DeliveryRideSettings, PassengerRideSettings, RideSettings, ScheduledRideSettings } from "@entities/ride/model";
 
 /**
  * СИСТЕМА ЦЕНООБРАЗОВАНИЯ ДЛЯ ТАКСИ
@@ -286,7 +286,7 @@ function calculateDeliveryMultiplier(settings: DeliveryRideSettings): number {
 }
 
 function calculateDeliveryFees(settings: DeliveryRideSettings): number {
-  let fees = 0;
+  const fees = 0;
   
   // Дополнительные сборы для доставки пока не нужны
   return fees;

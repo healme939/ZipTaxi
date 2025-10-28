@@ -1,9 +1,11 @@
 import { useState } from "react";
 
+import type { AddressItem } from "../model/types";
+
 /**
  * Хук для обработки touch-событий в мобильных устройствах
  */
-export function useTouchHandlers(onClick: (item: any) => void) {
+export function useTouchHandlers(onClick: (item: AddressItem) => void) {
   const [touchStart, setTouchStart] = useState<{
     x: number;
     y: number;
@@ -37,7 +39,7 @@ export function useTouchHandlers(onClick: (item: any) => void) {
     }
   };
 
-  const handleTouchEnd = (e: React.TouchEvent, item: any) => {
+  const handleTouchEnd = (e: React.TouchEvent, item: AddressItem) => {
     e.preventDefault();
 
     if (!touchStart) return;

@@ -1,7 +1,8 @@
 "use client";
 import { useRideStore } from "@entities/ride/store";
-import PassengerSettings from "./PassengerSettings";
+
 import DeliverySettings from "./DeliverySettings";
+import PassengerSettings from "./PassengerSettings";
 
 type RideSettingsProps = {
   inModal?: boolean;

@@ -1,6 +1,6 @@
 "use client";
 import { useRideStore } from "@entities/ride/store";
-import { calculateRidePrice, getPriceBreakdown } from "@shared/lib/pricing";
+import { getPriceBreakdown } from "@shared/lib/pricing";
 
 type PriceBreakdownProps = {
   compact?: boolean;

@@ -2,9 +2,9 @@
  * API для расчета маршрута и цены поездки
  */
 
+import type { RideSettings } from "@entities/ride/model";
 import { getRoute } from "@shared/lib/dgis";
 import { calculateRidePrice } from "@shared/lib/pricing";
-import type { RideSettings } from "@entities/ride/model";
 
 export type Point = {
   lon: number;

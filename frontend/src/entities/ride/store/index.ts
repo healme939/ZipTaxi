@@ -1,7 +1,8 @@
 // AI:DOC-REF CONTEXT#stores DECISIONS#zustand-2024-12-19 RULES#store-structure
-import { create } from "zustand";
-import { RideSettings, RideType, PassengerRideSettings } from "../model";
 import type { Order } from "@entities/order/model";
+import { create } from "zustand";
+
+import { DeliveryRideSettings,PassengerRideSettings, RideSettings, RideType } from "../model";
 
 /** Точка на карте */
 export type Pt = { lon: number; lat: number };
@@ -47,6 +48,7 @@ type State = {
   // Новые методы для управления типами заказов
   setRideType: (type: RideType) => void;
   updatePassengerSettings: (settings: Partial<PassengerRideSettings>) => void;
+  updateDeliverySettings: (settings: Partial<DeliveryRideSettings>) => void;
   resetRideSettings: () => void;
   
   // Методы для работы с заказами
@@ -137,6 +139,18 @@ export const useRideStore = create<State>((set, get) => ({
         rideSettings: {
           ...rideSettings,
           passenger: { ...rideSettings.passenger, ...settings }
+        }
+      });
+    }
+  },
+
+  updateDeliverySettings: (settings: Partial<DeliveryRideSettings>) => {
+    const { rideSettings } = get();
+    if (rideSettings.delivery) {
+      set({
+        rideSettings: {
+          ...rideSettings,
+          delivery: { ...rideSettings.delivery, ...settings }
         }
       });
     }

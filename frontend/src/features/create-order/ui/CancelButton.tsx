@@ -1,62 +1,15 @@
 "use client";
 import { useRideStore } from "@entities/ride/store";
-import { api } from "@shared/api";
+import { useOrderCancellation } from "@features/create-order/model/use-order-cancellation";
 
 export default function CancelButton() {
-  const { 
-    currentOrder, 
-    setCurrentOrder, 
-    setSearchingDriver, 
-    setOrderError,
-    setLoading,
-    loading,
-    fromPoint,
-    toPoint,
-    fromLabel,
-    toLabel
-  } = useRideStore();
-
-  const handleCancel = async () => {
-    if (!currentOrder) return;
-    
-    console.log('🔍 До отмены - адреса:', { fromPoint, toPoint, fromLabel, toLabel });
-    
-    try {
-      setLoading(true);
-      setOrderError(null);
-      
-      console.log('🚫 Отменяем заказ:', currentOrder.id);
-      
-      const result = await api.cancelOrder(currentOrder.id);
-      
-      if (result.error) {
-        throw new Error(result.error);
-      }
-      
-      console.log('✅ Заказ отменен:', result.data);
-      
-      // Сбрасываем только состояние заказа, адреса сохраняем
-      setCurrentOrder(null);
-      setSearchingDriver(false);
-      
-      console.log('🔍 После отмены - адреса:', { fromPoint, toPoint, fromLabel, toLabel });
-      
-      // Показываем уведомление
-      alert('Заказ отменен');
-      
-    } catch (e: any) {
-      console.error('❌ Ошибка отмены заказа:', e);
-      setOrderError(e?.message ?? "Ошибка отмены заказа");
-      alert(e?.message ?? "Ошибка отмены заказа");
-    } finally {
-      setLoading(false);
-    }
-  };
+  const { loading } = useRideStore();
+  const { cancelOrder, canCancel } = useOrderCancellation();
 
   return (
     <button
-      disabled={loading}
-      onClick={handleCancel}
+      disabled={loading || !canCancel}
+      onClick={cancelOrder}
       className="group relative inline-flex w-full items-center justify-center rounded-2xl bg-gradient-to-r from-red-500 via-red-600 to-red-700 px-6 py-4 font-bold text-white shadow-lg transition-all duration-300 hover:scale-105 hover:shadow-2xl disabled:opacity-50 disabled:hover:scale-100">
       <div className="flex items-center justify-center gap-2">
         {loading && (

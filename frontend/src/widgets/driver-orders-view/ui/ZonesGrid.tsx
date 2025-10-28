@@ -1,5 +1,5 @@
 "use client";
-import type { CityZones, Zone } from "@entities/order/model";
+import type { CityZones } from "@entities/order/model";
 
 type ZonesGridProps = {
   zones: CityZones;

@@ -1,10 +1,11 @@
 // AI:DOC-REF CONTEXT#components DECISIONS#mobile-architecture-2024-12-19 RULES#component-structure
 "use client";
-import Map2GIS from "@widgets/map/ui/Map2GIS";
 import AddressField from "@features/address-autocomplete/ui/AddressField";
-import RideTypeSelector from "./RideTypeSelector";
+import { useOrderCreation } from "@features/create-order/model/use-order-creation";
+import Map2GIS from "@widgets/map/ui/Map2GIS";
+
 import { useMobileRide } from "../model/use-mobile-ride";
-import { useOrderCreation } from "../model/use-order-creation";
+import RideTypeSelector from "./RideTypeSelector";
 
 type MobilePagesProps = {
   isSettingsModalOpen: boolean;

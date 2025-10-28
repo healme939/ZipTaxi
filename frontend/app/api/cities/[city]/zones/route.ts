@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { CityZones } from "@/types/orders";
+import { CityZones } from "@entities/order/model";
 
 // Заглушка данных зон для разных городов
 const citiesZones: Record<string, CityZones> = {

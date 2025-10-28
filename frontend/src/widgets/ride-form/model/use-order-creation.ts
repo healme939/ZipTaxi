@@ -2,9 +2,9 @@
  * Хук для создания заказа
  */
 
-import { useState } from "react";
 import { useRideStore } from "@entities/ride/store";
 import { apiUtils } from "@shared/api";
+import { useState } from "react";
 
 export function useOrderCreation() {
   const [isCreating, setIsCreating] = useState(false);
@@ -63,7 +63,7 @@ export function useOrderCreation() {
       if (order) {
         console.log("✅ Заказ успешно создан:", order);
         alert(
-          `Заказ создан! ID: ${order.id}\nЦена: ${order.price}₽\nСтатус: ${order.status}`
+          `Заказ создан! ID: ${order.data?.id}\nЦена: ${order.data?.price}₽\nСтатус: ${order.data?.status}`
         );
       } else {
         console.error("❌ Ошибка создания заказа");

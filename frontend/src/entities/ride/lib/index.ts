@@ -2,7 +2,7 @@
  * Утилиты для работы с поездками
  */
 
-import type { RideType, RideSettings } from "../model";
+import type { RideSettings,RideType } from "../model";
 
 /**
  * Получает человеко-читаемое название типа поездки
@@ -51,8 +51,8 @@ export function validateRideSettings(
     case "scheduled":
       if (!settings.scheduled) return false;
       // Проверяем дату
-      if (!settings.scheduled.scheduledDate) return false;
-      if (new Date(settings.scheduled.scheduledDate) < new Date()) {
+      if (!settings.scheduled.scheduledTime) return false;
+      if (new Date(settings.scheduled.scheduledTime) < new Date()) {
         return false;
       }
       break;
@@ -64,7 +64,7 @@ export function validateRideSettings(
 /**
  * Получает базовый тариф для типа поездки
  */
-export function getBaseTariff(type: RideType): {
+export function getBaseTariff(_type: RideType): {
   pricePerKm: number;
   pricePerMin: number;
   minPrice: number;

@@ -22,17 +22,7 @@ type GeocodeItem = {
   purpose_name?: string;
 };
 
-type ReverseGeocodeResult = {
-  title: string;
-  addr: string;
-  full_address_name: string;
-  purpose_name: string;
-  type: string;
-  point?: { lon: number; lat: number };
-  city: string;
-  region: string;
-  settlement: string;
-};
+// ReverseGeocodeResult тип объявлен локально, экспорт не требуется
 
 /* ==== Ключ ==== */
 const KEY = '3ef57fe4-30c0-4d90-9380-7b05a7a2422c';
@@ -289,7 +279,7 @@ export async function suggest(q: string, ref: { lon: number; lat: number }) {
       type: i.type,
       region,
       city,
-      point: i.point ? ("lon" in i.point ? i.point : { lon: i.point[0], lat: i.point[1] }) : undefined,
+      point: i.point ? ("lon" in i.point ? i.point : { lon: (i.point as [number, number])[0], lat: (i.point as [number, number])[1] }) : undefined,
     };
 
 

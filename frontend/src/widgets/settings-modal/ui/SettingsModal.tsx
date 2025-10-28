@@ -1,6 +1,7 @@
 "use client";
-import { useEffect } from "react";
 import { useRideStore } from "@entities/ride/store";
+import { useEffect } from "react";
+
 import RideSettings from "./RideSettings";
 
 type SettingsModalProps = {

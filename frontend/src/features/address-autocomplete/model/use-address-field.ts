@@ -1,13 +1,14 @@
 /**
  * Хук для управления состоянием и логикой авто-комплита адресов
+ * Теперь использует специализированные хуки для разных аспектов функциональности
  */
 
-import { useEffect, useRef, useState, useCallback, useMemo } from "react";
 import { useRideStore } from "@entities/ride/store";
-import { fetchSuggestions } from "../api/suggest";
-import { formatShortAddress } from "../lib/address-formatter";
-import { closeKeyboard } from "../lib/keyboard";
-import type { AddressItem, CityInfo, StreetInfo } from "./types";
+import { useEffect, useMemo, useRef } from "react";
+
+import { useAddressSync } from "./use-address-sync";
+import { useGeolocation } from "./use-geolocation";
+import { useSuggestions } from "./use-suggestions";
 
 type UseAddressFieldConfig = {
   kind: "from" | "to";
@@ -19,90 +20,28 @@ export function useAddressField(config: UseAddressFieldConfig) {
   const { kind, onFocus, autoFocus } = config;
   const inputRef = useRef<HTMLInputElement>(null);
 
-  // State
-  const [q, setQ] = useState("");
-  const [list, setList] = useState<AddressItem[]>([]);
-  const [open, setOpen] = useState(false);
-  const [selectedValue, setSelectedValue] = useState("");
-  const [selectedCity, setSelectedCity] = useState<CityInfo | null>(null);
-  const [selectedStreet, setSelectedStreet] = useState<StreetInfo | null>(null);
-  const [skipSuggestLoad, setSkipSuggestLoad] = useState(false); // Начальное значение - false
-  const [userLocation, setUserLocation] = useState<{
-    lon: number;
-    lat: number;
-  } | null>(null);
-
   // Store
   const {
     fromPoint,
-    setFrom,
-    setTo,
-    fromLabel,
-    toLabel,
     isSelectingOnMap,
     selectingFor,
   } = useRideStore();
 
-  // Автофокус при монтировании
-  useEffect(() => {
-    if (autoFocus && inputRef.current) {
-      inputRef.current.focus();
-    }
-  }, [autoFocus]);
-
-  // Запрашиваем геолокацию для поиска
-  useEffect(() => {
-    if (navigator.geolocation) {
-      navigator.geolocation.getCurrentPosition(
-        (position) => {
-          setUserLocation({
-            lon: position.coords.longitude,
-            lat: position.coords.latitude,
-          });
-        },
-        (error) => {
-          console.log("Геолокация для поиска недоступна:", error.message);
-        }
-      );
-    }
-  }, []);
-
-  // Синхронизация поля ввода с store
-  useEffect(() => {
-    const currentLabel = kind === "from" ? fromLabel : toLabel;
-
-    if (currentLabel && q !== currentLabel) {
-      console.log(
-        `🔍 AddressField ${kind}: обновляем q с '${q}' на '${currentLabel}'`
-      );
-      setQ(currentLabel);
-      setSelectedValue(currentLabel);
-
-      // Если обновление произошло из режима выбора на карте
-      if (isSelectingOnMap) {
-        setSkipSuggestLoad(true);
-        setTimeout(() => setSkipSuggestLoad(false), 100);
-      }
-
-      // Если для поля "Откуда" пришло settlement
-      if (kind === "from" && currentLabel) {
-        const cityInfo = {
-          title: currentLabel,
-          region: "",
-          city: currentLabel,
-          point: undefined,
-        };
-        setSelectedCity(cityInfo);
-        console.log(
-          "🏘️ AddressField: установлен selectedCity из settlement:",
-          cityInfo
-        );
-      }
-    }
-  }, [fromLabel, toLabel, kind, isSelectingOnMap]); // убрал q из зависимостей!
-
-  // Устанавливаем флаг skipSuggestLoad при выходе из режима выбора на карте
-  // Этот эффект НЕ нужен - он мешает показывать подсказки при обычном вводе
+  // Специализированные хуки
+  const { userLocation } = useGeolocation();
+  
+  const {
+    query,
+    selectedValue,
+    selectedCity,
+    selectedStreet,
+    handleInputChange,
+    choose,
+    clear,
+  } = useAddressSync({
+    kind,
+    isSelectingOnMap,
+  });
 
   // ref-точка: для "to" считаем от fromPoint; иначе — геолокация или Москва (мемоизировано)
   const refPoint = useMemo(
@@ -113,177 +52,56 @@ export function useAddressField(config: UseAddressFieldConfig) {
     [kind, fromPoint, userLocation]
   );
 
-  // Подгрузка подсказок с debounce
-  useEffect(() => {
-    const id = setTimeout(async () => {
-      // Не показываем подсказки если в режиме выбора на карте
-      if (isSelectingOnMap && selectingFor === kind) {
-        setList([]);
-        setOpen(false);
-        return;
-      }
-
-      if (!q.trim()) {
-        setList([]);
-        setOpen(false);
-        return;
-      }
-
-      // Пропускаем подсказки если это финальный выбранный адрес
-      if (q === selectedValue && q.trim() && !selectedCity && !selectedStreet) {
-        setList([]);
-        setOpen(false);
-        return;
-      }
-
-      const items = await fetchSuggestions({
-        kind,
-        query: q,
-        refPoint,
-        fromPoint: fromPoint || undefined,
-        selectedCity: selectedCity || undefined,
-        selectedStreet: selectedStreet || undefined,
-      });
-
-      setList(items);
-      setOpen(true);
-    }, 300);
-
-    return () => clearTimeout(id);
-  }, [
-    q,
-    refPoint,
+  const {
+    suggestions,
+    isOpen,
+    isLoading: suggestionsLoading,
+    clearSuggestions,
+  } = useSuggestions({
     kind,
-    fromPoint,
-    selectedCity,
-    selectedStreet,
+    query,
+    refPoint,
+    // Приводим тип точки из стора (lon/lat) к ожидаемому хук-формату (lat/lng)
+    fromPoint: fromPoint
+      ? { lat: fromPoint.lat, lng: fromPoint.lon }
+      : undefined,
+    selectedCity: selectedCity || undefined,
+    selectedStreet: selectedStreet || undefined,
     isSelectingOnMap,
-    selectedValue,
     selectingFor,
-  ]);
+    selectedValue,
+  });
 
-  // Функция выбора элемента (мемоизирована)
-  const choose = useCallback((item: AddressItem) => {
-    // Если выбрали город (adm_div)
-    if (item.type === "adm_div") {
-      const cityInfo = {
-        title: item.title,
-        region: item.region || "",
-        city: item.city || "",
-        point: item.point,
-      };
-      setSelectedCity(cityInfo);
-      setSelectedStreet(null);
-
-      // Центрируем карту
-      if (item.point) {
-        (window as any).centerMap2GIS?.(item.point.lon, item.point.lat);
-      }
-
-      setQ(item.title + ", ");
-      setSelectedValue("");
-      return;
+  // Автофокус при монтировании
+  useEffect(() => {
+    if (autoFocus && inputRef.current) {
+      inputRef.current.focus();
     }
+  }, [autoFocus]);
 
-    // Если выбрали улицу (street)
-    if (item.type === "street") {
-      const streetInfo = {
-        title: item.title,
-        city: item.city || "",
-        point: item.point,
-      };
-      setSelectedStreet(streetInfo);
-
-      // Центрируем карту
-      if (item.point) {
-        (window as any).centerMap2GIS?.(item.point.lon, item.point.lat);
-      }
-
-      const newText = selectedCity
-        ? `${selectedCity.title}, ${item.title}, `
-        : `${item.title}, `;
-
-      setQ(newText);
-      setSelectedValue("");
-      return;
-    }
-
-    // Для конечных типов (дома, заведения, остановки)
-    const isFinalType = ["building", "branch", "station", "attraction"].includes(
-      item.type
-    );
-
-    if (isFinalType) {
-      const shortAddress = formatShortAddress(item, selectedCity);
-
-      console.log(
-        `🎯 ${kind === "from" ? "setFrom" : "setTo"} вызывается для конечного адреса:`,
-        {
-          originalTitle: item.addr || item.title,
-          shortAddress,
-          point: item.point,
-          type: item.type,
-        }
-      );
-
-      if (kind === "from") setFrom(shortAddress, item.point);
-      else setTo(shortAddress, item.point);
-
-      setQ(shortAddress);
-      setSelectedValue(shortAddress);
-      setOpen(false);
-      setList([]);
-      setSelectedCity(null);
-      setSelectedStreet(null);
-
-      // Центрируем карту
-      if (item.point) {
-        (window as any).centerMap2GIS?.(item.point.lon, item.point.lat);
-      }
-
-      // Закрываем клавиатуру
-      closeKeyboard(inputRef);
-    } else {
-      // Не конечный адрес - продолжаем поиск
-      const title = item.addr || item.title;
-      setQ(title ?? "");
-      setSelectedValue("");
-
-      if (item.point) {
-        (window as any).centerMap2GIS?.(item.point.lon, item.point.lat);
-      }
-    }
-  }, [kind, selectedCity, setFrom, setTo]);
-
-  const clear = useCallback(() => {
-    setQ("");
-    setOpen(false);
-    setList([]);
-    setSelectedValue("");
-    setSelectedCity(null);
-    setSelectedStreet(null);
-    (window as any).resetManualCenter2GIS?.();
-  }, []);
-
-  const handleInputChange = useCallback((value: string) => {
-    setQ(value);
-    // Сбрасываем selectedValue при ручном вводе
-    setSelectedValue("");
-  }, []);
+  // Обработка выбора адреса с очисткой подсказок
+  const handleChoose = (item: import("./types").AddressItem) => {
+    choose(item);
+    clearSuggestions();
+  };
 
   return {
+    // Refs
+    inputRef,
+    
     // State
-    q,
-    list,
-    open,
+    q: query,
+    list: suggestions,
+    open: isOpen,
+    isLoading: suggestionsLoading,
+    selectedValue,
     selectedCity,
     selectedStreet,
-    inputRef,
-    // Handlers
+    
+    // Actions
     handleInputChange,
-    choose,
+    choose: handleChoose,
     clear,
     onFocus,
   };
 }
-

@@ -1,7 +1,8 @@
 // AI:DOC-REF CONTEXT#stores DECISIONS#zustand-2024-12-19 RULES#store-structure
+import { haversineDistance } from "@shared/lib/geo";
 import { create } from "zustand";
-import type { Order, CityZones, Driver, OrderFilters, ViewMode, GpsStatus } from "../model";
-import { haversineDistance, pointInPolygon } from "@shared/lib/geo";
+
+import type { BackendOrder, CityZones, Driver, GpsStatus,Order, OrderFilters, ViewMode } from "../model";
 
 type OrdersState = {
   // Данные
@@ -77,14 +78,14 @@ export const useOrdersStore = create<OrdersState>((set, get) => ({
 
   // Получение отфильтрованных заказов
   getFilteredOrders: () => {
-    const { orders, filters, driver, distanceCache } = get();
+    const { orders, filters, driver } = get();
     
     let filtered = orders.filter(order => order.status === "PENDING");
     
     // Фильтр по типу заказа
-    if (filters.fareClass) {
-      filtered = filtered.filter(order => order.orderType === filters.fareClass);
-    }
+      if (filters.fareClass) {
+        filtered = filtered.filter(order => order.settings?.passenger?.comfort === filters.fareClass);
+      }
     
     // Фильтр по способу оплаты (пока не используется в новой структуре)
     // if (filters.payment) {
@@ -188,7 +189,7 @@ export const useOrdersStore = create<OrdersState>((set, get) => ({
       if (navigator.geolocation && (!driver?.lat || !driver?.lng)) {
         navigator.geolocation.getCurrentPosition(
           (position) => {
-            const { lat, lng } = position.coords;
+            const { latitude: lat, longitude: lng } = position.coords;
             if (driver) {
               get().setDriver({ ...driver, lat, lng });
             }
@@ -216,7 +217,7 @@ export const useOrdersStore = create<OrdersState>((set, get) => ({
 
   // Обновление заказов
   refreshOrders: async () => {
-    const { driver, setOrders, setZones, setError } = get();
+    const { driver, setOrders, setError } = get();
     
     if (!driver?.city) {
       return;
@@ -232,7 +233,7 @@ export const useOrdersStore = create<OrdersState>((set, get) => ({
         const backendOrders = await ordersResponse.json();
         
         // Преобразуем заказы из backend в формат frontend
-        const orders: Order[] = backendOrders.map((order: any) => ({
+        const orders: Order[] = backendOrders.map((order: BackendOrder) => ({
           id: order.id,
           userId: order.userId,
           driverId: order.driverId,

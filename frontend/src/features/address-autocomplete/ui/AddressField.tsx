@@ -1,8 +1,9 @@
 // AI:DOC-REF CONTEXT#components DECISIONS#address-field-2024-12-19 RULES#component-structure
 "use client";
-import { useAddressField } from "../model/use-address-field";
-import { useTouchHandlers } from "../lib/touch-handlers";
 import { useRideStore } from "@entities/ride/store";
+
+import { useTouchHandlers } from "../lib/touch-handlers";
+import { useAddressField } from "../model/use-address-field";
 
 type Props = {
   kind: "from" | "to";
@@ -109,7 +110,7 @@ export default function AddressField({
             className="absolute right-3 top-1/2 -translate-y-1/2 grid h-9 w-9 place-items-center rounded-md border border-neon-cyan/30 bg-panel/80 hover:border-neon-cyan/50 transition-colors duration-300"
             title="Моё местоположение"
             onClick={() => {
-              navigator.geolocation?.getCurrentPosition((pos) => {
+              navigator.geolocation?.getCurrentPosition((pos: GeolocationPosition) => {
                 const pt = { lon: pos.coords.longitude, lat: pos.coords.latitude };
                 const title = `Моё местоположение (${pt.lat.toFixed(5)}, ${pt.lon.toFixed(5)})`;
                 setFrom(title, pt);

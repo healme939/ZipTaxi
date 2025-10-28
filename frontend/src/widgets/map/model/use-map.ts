@@ -2,19 +2,20 @@
  * Хук для управления картой 2GIS
  */
 
-import { useEffect, useRef, useState } from "react";
 import { useRideStore } from "@entities/ride/store";
 import { reverseGeocode } from "@shared/lib/dgis";
+import { useEffect, useRef, useState } from "react";
+
 import {
-  initMap,
-  createOrUpdateMarker,
-  createOrUpdateCircle,
-  getUserLocation,
-  fitCircleToMap,
   centerMap,
+  type CircleInstance,
+  createOrUpdateCircle,
+  createOrUpdateMarker,
+  fitCircleToMap,
+  getUserLocation,
+  initMap,
   type MapInstance,
   type MarkerInstance,
-  type CircleInstance,
 } from "../api/map-helpers";
 
 export type SelectedAddress = {

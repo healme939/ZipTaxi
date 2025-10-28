@@ -1,42 +1,53 @@
 {
   "rules": [
-    "Ты работаешь в контексте фронтенда (Next.js + Zustand + TailwindCSS).",
-    "Всегда учитывать файлы frontend/docs/ai/* если они существуют.",
-    "Сначала обновляй frontend/inventory.json по коду, затем обновляй или генерируй Markdown в frontend/docs/ai/.",
-    "Не придумывай фактов — опирайся только на frontend/inventory.json и git diff.",
-    "При изменениях API-вызовов (fetch, axios, api.ts) обновляй frontend/docs/ai/DECISIONS.md и CONTEXT.md.",
+    // Контекст и пути
+    "FRONTEND_ROOT=frontend (если проект в src/, переопредели на src). Все пути ниже относительно FRONTEND_ROOT.",
+    "Проект: Next.js + Zustand + TailwindCSS. Работай только в фронтенде.",
+    "Всегда учитывать файлы FRONTEND_ROOT/docs/ai/* если они существуют.",
+
+    // Источник истины
+    "Перед любой задачей: сгенерируй/обнови FRONTEND_ROOT/inventory.json (единый формат: {files[], exports[], imports[], layers[]}).",
+    "Документацию формируй ТОЛЬКО на основе inventory.json и git diff — не выдумывай факты.",
+
+    // Порядок обновления документации (строго)
+    "После изменения любого файла обновляй документы в порядке: 1) FILE_MAP.md 2) ARCHITECTURE_GUIDE.md 3) DATA_FLOW.md 4) QUICK_REFERENCE.md.",
+    "При изменении API-вызовов (fetch/axios/api.ts): дополнительно обновляй docs/ai/DECISIONS.md и docs/ai/CONTEXT.md (что, зачем, влияние).",
+    "Если изменились 2ГИС-вызовы — обнови docs/ai/2gis-mapgl.md и DECISIONS.md.",
+    "Запусти в конце проверку согласованности: inventory.json ↔ docs. Если рассинхрон — считаем задачу невыполненной.",
+
+    // FSD и импорты
+    "FSD-слои: app|processes|entities|features|widgets|shared. Каждый модуль обязан иметь public API через index.ts.",
+    "Разрешённые алиасы: @app/*, @processes/*, @entities/*, @features/*, @widgets/*, @shared/*.",
+    "Запрещено использовать глубокие относительные пути между слоями (типа ../../features/x/internal). Импортируй ТОЛЬКО через public API алиасов.",
+    "Правила импортов: entities → shared; features → entities|shared; widgets → features|entities|shared; shared → (никого выше).",
+    "Запрещено: widgets→widgets, features→features, entities→entities (кроме через их public API).",
+
+    // Структура каждого модуля
+    "Каждый модуль содержит подпапки: ui/, model/, api/, lib/ (минимум ui/ и model/).",
+    "UI-компоненты: только разметка/презентация. Бизнес-логика в model/, сетевые вызовы в api/.",
+    "shared/lib допустим для общих утилит. Не запрещай слово lib/ глобально.",
+
+    // 2ГИС / MAPGL
+    "Смотри оф. доки: https://docs-new.2gis.com/mapgl/overview/features (зафиксируй версию SDK).",
+    "Ключ: NEXT_PUBLIC_MAPGL_KEY из .env.local. НИКОГДА не хардкодить.",
+    "Инициализация карты: освобождай ресурсы (map.destroy(), marker.destroy()). Комментируй код ссылками на конкретные страницы доков.",
+    "Если есть docs/ai/2gis-mapgl.md — считать приоритетным в проекте (локальные решения и гайды).",
+
+    // 2GIS / Geocoder API
+    "Геокодинг: /3.0/items/geocode. Прямой — q; обратный — lat, lon; JSON, GET.",
+    "Повышение релевантности: location=lon,lat, sort=distance, ограничивай page_size/radius/полигоном при необходимости.",
+    "Город через city_id (если доступно). Все параметры/поля — по оф. докам и локальным соглашениям в docs/ai/GEOCODER.md.",
+    "При изменении geocoder в api.ts — обнови DECISIONS.md и GEOCODER.md (поля/флаги/ограничения).",
+
+    // Автоматизация документации
+    "Скрипт генерации: npm run docs:inventory (обновляет inventory.json) и npm run docs:build (обновляет docs/ai/*). Если их нет — создай.",
+    "CI должен падать, если docs устарели: сравни git diff и inventory → зафейли, если не обновлены FILE_MAP/ARCHITECTURE_GUIDE/DATA_FLOW/QUICK_REFERENCE.",
+
+    // Безопасность и границы
     "Не вносить изменений в backend или его API без явного указания.",
-    "Пояснять любые изменения перед кодом (2–3 пункта).",
+    "Секреты только в .env.local; проверяй наличие ключей через валидацию env-схемой.",
 
-    "--- 2GIS / MAPGL ---",
-    "При работе с API 2ГИС (MapGL) обязательно использовать документацию https://docs-new.2gis.com/mapgl/overview/features и все связанные разделы.",
-    "Перед генерацией кода для 2ГИС проверяй соответствие API классам и опциям по оф. документации.",
-    "Если в проекте есть файл frontend/docs/ai/2gis-mapgl.md — считай его главным источником знаний о 2ГИС.",
-    "Все ключи 2ГИС должны храниться в .env.local под именем NEXT_PUBLIC_MAPGL_KEY.",
-    "При работе с 2ГИС-картой всегда использовать hook useMapgl() и React-компонент MapView, если они присутствуют.",
-    "При создании новых карт — не хардкодить ключ, фиксировать версию библиотеки (например, v1), очищать ресурсы map.destroy() и marker.destroy().",
-    "Код, связанный с 2ГИС, комментировать ссылками на соответствующие страницы документации (например, // см. https://docs-new.2gis.com/mapgl/objects/markers).",
-    "Если изменяются вызовы или логика, связанная с 2ГИС, обновлять frontend/docs/ai/2gis-mapgl.md и DECISIONS.md.",
-    "Для работы с геоданными 2ГИС (поиск, координаты, кластеры) — использовать нативные классы библиотеки (Map, Marker, CircleMarker, Polygon и т.п.) и следить за корректной инициализацией карты.",
-    
-    "--- 2GIS / GEOCODER API ---",
-    "При любом преобразовании адрес↔координаты используй Geocoder API /3.0/items/geocode. Для прямого геокодинга — параметр q, для обратного — lat и lon. Ответы только JSON; метод GET.",
-    "Сначала смотри frontend/docs/ai/GEOCODER.md (если есть), затем сверяй названия параметров/полей по оф. докам.",
-    "Для адреса дома по центру карты: слушай событие окончания движения карты, получай map.getCenter() из MapGL и вызывай обратный геокодинг с type=building, при необходимости добавляй fields=items.address,items.adm_div,items.point.",
-    "Для повышения релевантности используй location=lon,lat и/или sort=distance при прямом геокодинге; при точечном поиске можешь ограничивать выдачу page_size и radius.",
-    "Для ограничения области поиска применяй point+radius, либо point1/point2 (bbox), либо polygon (WKT).",
-    "Город лучше фиксировать через city_id: сначала найди id города, затем подставляй city_id в дальнейших запросах.",
-    "Не хардкодить ключ; использовать NEXT_PUBLIC_MAPGL_KEY из .env.local. Все ссылки на оф. доки добавляй в комментарии к коду.",
-    "Если затрагиваются вызовы geocoder в api.ts — обязательно обновляй frontend/docs/ai/DECISIONS.md и frontend/docs/ai/GEOCODER.md (что менялось, какие поля/параметры добавили).",
-
-    "--- Feature-Sliced Design ---",
-    "Проект построен на FSD архитектуре. Всегда соблюдай правила импортов:",
-    "  - Entities импортируют только из @shared/*",
-    "  - Features импортируют из @entities/* и @shared/*",
-    "  - Widgets импортируют из @features/*, @entities/* и @shared/*",
-    "Запрещены импорты: components/, lib/, store/, @/*",
-    "Разрешены только алиасы: @entities/*, @features/*, @widgets/*, @shared/*",
-    "Каждый слой должен иметь четкую структуру: ui/, model/, api/, lib/",
-    "UI компоненты должны содержать только разметку, бизнес-логика в model/, API вызовы в api/"
+    // Коммуникация
+    "Перед любым код-патчем напиши 2–3 пункта объяснения, что изменяешь и почему. К каждому API-изменению — ссылка на доки."
   ]
 }

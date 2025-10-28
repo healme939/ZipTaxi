@@ -1,133 +1,216 @@
 import { NextRequest, NextResponse } from "next/server";
-import { Order } from "@/types/orders";
+import { Order } from "@entities/order/model";
 
 // Заглушка данных заказов
 const mockOrders: Order[] = [
   {
     id: "order-1",
-    city: "Белово",
-    pickup: {
-      address: "ул. Ленина, 15, Белово",
-      lat: 54.4150,
-      lng: 86.3050
+    userId: "user-1",
+    driverId: null,
+    fromAddress: "ул. Ленина, 15, Белово",
+    fromPoint: { lat: 54.4150, lng: 86.3050 },
+    toAddress: "ул. Пушкина, 42, Белово",
+    toPoint: { lat: 54.4180, lng: 86.3100 },
+    distance: 2.5,
+    duration: 8,
+    price: 150,
+    status: "PENDING",
+    orderType: "PASSENGER",
+    settings: {
+      type: "passenger",
+      passenger: {
+        comfort: "economy",
+        hasLuggage: false,
+        luggageSize: "small",
+        needChildSeat: false,
+        needWheelchairAccess: false,
+      }
     },
-    dropoff: {
-      address: "ул. Пушкина, 42, Белово",
-      lat: 54.4180,
-      lng: 86.3100
-    },
-    payment: "cash",
-    fareClass: "economy",
-    priceEstimate: 150,
-    note: "Позвонить за 5 минут до приезда",
-    zoneId: "center",
-    zoneName: "Центр",
+    comment: "Позвонить за 5 минут до приезда",
     createdAt: new Date().toISOString(),
-    status: "active"
+    updatedAt: new Date().toISOString(),
+    acceptedAt: null,
+    startedAt: null,
+    completedAt: null,
+    city: "Белово",
+    zoneId: "center",
+    zoneName: "Центр"
   },
   {
     id: "order-2",
-    city: "Белово",
-    pickup: {
-      address: "пр. Мира, 8, Белово",
-      lat: 54.4250,
-      lng: 86.3150
+    userId: "user-2",
+    driverId: null,
+    fromAddress: "пр. Мира, 8, Белово",
+    fromPoint: { lat: 54.4250, lng: 86.3150 },
+    toAddress: "ул. Гагарина, 25, Белово",
+    toPoint: { lat: 54.4280, lng: 86.3200 },
+    distance: 3.2,
+    duration: 12,
+    price: 220,
+    status: "PENDING",
+    orderType: "PASSENGER",
+    settings: {
+      type: "passenger",
+      passenger: {
+        comfort: "comfort",
+        hasLuggage: false,
+        luggageSize: "small",
+        needChildSeat: false,
+        needWheelchairAccess: false,
+      }
     },
-    dropoff: {
-      address: "ул. Гагарина, 25, Белово",
-      lat: 54.4280,
-      lng: 86.3200
-    },
-    payment: "card",
-    fareClass: "comfort",
-    priceEstimate: 220,
-    zoneId: "north",
-    zoneName: "Север",
     createdAt: new Date().toISOString(),
-    status: "active"
+    updatedAt: new Date().toISOString(),
+    acceptedAt: null,
+    startedAt: null,
+    completedAt: null,
+    city: "Белово",
+    zoneId: "north",
+    zoneName: "Север"
   },
   {
     id: "order-3",
-    city: "Белово",
-    pickup: {
-      address: "ул. Советская, 33, Белово",
-      lat: 54.4050,
-      lng: 86.3000
+    userId: "user-3",
+    driverId: null,
+    fromAddress: "ул. Советская, 33, Белово",
+    fromPoint: { lat: 54.4050, lng: 86.3000 },
+    toAddress: "ул. Комсомольская, 12, Белово",
+    toPoint: { lat: 54.4080, lng: 86.3050 },
+    distance: 1.8,
+    duration: 6,
+    price: 350,
+    status: "PENDING",
+    orderType: "PASSENGER",
+    settings: {
+      type: "passenger",
+      passenger: {
+        comfort: "business",
+        hasLuggage: false,
+        luggageSize: "small",
+        needChildSeat: true,
+        needWheelchairAccess: false,
+      }
     },
-    dropoff: {
-      address: "ул. Комсомольская, 12, Белово",
-      lat: 54.4080,
-      lng: 86.3050
-    },
-    payment: "cash",
-    fareClass: "business",
-    priceEstimate: 350,
-    note: "Пассажир с детской коляской",
-    zoneId: "south",
-    zoneName: "Юг",
+    comment: "Пассажир с детской коляской",
     createdAt: new Date().toISOString(),
-    status: "active"
+    updatedAt: new Date().toISOString(),
+    acceptedAt: null,
+    startedAt: null,
+    completedAt: null,
+    city: "Белово",
+    zoneId: "south",
+    zoneName: "Юг"
   },
   {
     id: "order-4",
-    city: "Белово",
-    pickup: {
-      address: "ул. Кирова, 7, Белово",
-      lat: 54.4200,
-      lng: 86.3080
+    userId: "user-4",
+    driverId: null,
+    fromAddress: "ул. Кирова, 45, Белово",
+    fromPoint: { lat: 54.4350, lng: 86.3250 },
+    toAddress: "ул. Ленина, 78, Белово",
+    toPoint: { lat: 54.4380, lng: 86.3300 },
+    distance: 4.1,
+    duration: 15,
+    price: 180,
+    status: "PENDING",
+    orderType: "CARGO",
+    settings: {
+      type: "cargo",
+      cargo: {
+        cargoType: "furniture",
+        cargoWeight: 50,
+        needLoadingHelp: true,
+        needUnloadingHelp: true,
+        isFragile: false
+      }
     },
-    dropoff: {
-      address: "ул. Маяковского, 18, Белово",
-      lat: 54.4220,
-      lng: 86.3120
-    },
-    payment: "card",
-    fareClass: "economy",
-    priceEstimate: 120,
-    zoneId: "center",
-    zoneName: "Центр",
     createdAt: new Date().toISOString(),
-    status: "active"
+    updatedAt: new Date().toISOString(),
+    acceptedAt: null,
+    startedAt: null,
+    completedAt: null,
+    city: "Белово",
+    zoneId: "east",
+    zoneName: "Восток"
   },
   {
     id: "order-5",
-    city: "Белово",
-    pickup: {
-      address: "ул. Октябрьская, 55, Белово",
-      lat: 54.4300,
-      lng: 86.3180
+    userId: "user-5",
+    driverId: null,
+    fromAddress: "ул. Победы, 12, Белово",
+    fromPoint: { lat: 54.3950, lng: 86.2950 },
+    toAddress: "ул. Мира, 67, Белово",
+    toPoint: { lat: 54.3980, lng: 86.3000 },
+    distance: 2.9,
+    duration: 10,
+    price: 120,
+    status: "PENDING",
+    orderType: "DELIVERY",
+    settings: {
+      type: "delivery",
+      delivery: {
+        deliveryType: "pickup_and_deliver",
+        deliveryInstructions: "Забрать посылку и доставить"
+      }
     },
-    dropoff: {
-      address: "ул. Первомайская, 22, Белово",
-      lat: 54.4320,
-      lng: 86.3220
-    },
-    payment: "cash",
-    fareClass: "comfort",
-    priceEstimate: 180,
-    zoneId: "north",
-    zoneName: "Север",
     createdAt: new Date().toISOString(),
-    status: "active"
+    updatedAt: new Date().toISOString(),
+    acceptedAt: null,
+    startedAt: null,
+    completedAt: null,
+    city: "Белово",
+    zoneId: "west",
+    zoneName: "Запад"
   }
 ];
 
-export async function GET(request: NextRequest) {
-  const { searchParams } = new URL(request.url);
-  const city = searchParams.get("city");
-  
-  // Имитируем задержку API
-  await new Promise(resolve => setTimeout(resolve, 800));
-  
-  if (!city) {
+export async function GET() {
+  return NextResponse.json(mockOrders);
+}
+
+export async function POST(request: NextRequest) {
+  try {
+    const body = await request.json();
+    
+    const newOrder: Order = {
+      id: `order-${Date.now()}`,
+      userId: body.userId || "user-unknown",
+      driverId: null,
+      fromAddress: body.fromAddress,
+      fromPoint: body.fromPoint,
+      toAddress: body.toAddress,
+      toPoint: body.toPoint,
+      distance: body.distance || 0,
+      duration: body.duration || 0,
+      price: body.price || 0,
+      status: "PENDING",
+      orderType: body.orderType || "PASSENGER",
+      settings: body.settings || {
+        type: "passenger",
+        passenger: {
+          comfort: "economy",
+          hasLuggage: false,
+          luggageSize: "small",
+          needChildSeat: false,
+          needWheelchairAccess: false,
+        }
+      },
+      comment: body.comment,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+      acceptedAt: null,
+      startedAt: null,
+      completedAt: null,
+      city: body.city || "Белово"
+    };
+
+    mockOrders.push(newOrder);
+    
+    return NextResponse.json(newOrder, { status: 201 });
+  } catch (error) {
     return NextResponse.json(
-      { error: "Параметр city обязателен" },
+      { error: "Invalid request body" },
       { status: 400 }
     );
   }
-  
-  // Фильтруем заказы по городу
-  const cityOrders = mockOrders.filter(order => order.city === city);
-  
-  return NextResponse.json(cityOrders);
 }

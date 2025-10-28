@@ -2,7 +2,8 @@
  * API для получения подсказок адресов от 2GIS
  */
 
-import { suggest as dgisSuggest, distanceMeters } from "@shared/lib/dgis";
+import { distanceMeters,suggest as dgisSuggest } from "@shared/lib/dgis";
+
 import type { AddressItem, CityInfo, StreetInfo } from "../model/types";
 
 const PRIORITY_MAP = {

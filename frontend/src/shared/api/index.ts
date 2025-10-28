@@ -5,8 +5,8 @@ import type { RideSettings } from "@entities/ride/model";
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001';
 
 export interface ApiResponse<T> {
-  data?: T;
-  error?: string;
+  data: T | null;
+  error: string | null;
   message?: string;
 }
 
@@ -87,6 +87,7 @@ class ApiClient {
         const errorText = await response.text();
         console.error(`❌ API Error: ${response.status} - ${errorText}`);
         return {
+          data: null,
           error: `HTTP ${response.status}: ${response.statusText}`,
           message: errorText,
         };
@@ -95,10 +96,11 @@ class ApiClient {
       const data = await response.json();
       console.log(`✅ API Success:`, data);
       
-      return { data };
+      return { data, error: null };
     } catch (error) {
       console.error(`💥 API Request failed:`, error);
       return {
+        data: null,
         error: error instanceof Error ? error.message : 'Unknown error',
       };
     }
